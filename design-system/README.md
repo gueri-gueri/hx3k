@@ -5,8 +5,8 @@ The HX3K design system is published as a Claude artifact. It has two halves:
 - **What `/design-sync` builds from the app.** The 15 React components of `src/renderer/src/components/`, bundled as
   `components/bundle.js`, `bundle.css` and `lib/react.js`, with a card for each.
 - **What this folder builds.** The tokens with their usage notes, the type scale, the fonts, the brand book, the
-  cover, and 27 cards for what the app makes out of CSS classes alone: 18 patterns (buttons, chips, tabs, rows,
-  forms…) and its 9 screens.
+  cover, and 29 cards for what the app makes out of CSS classes alone: 19 patterns (buttons, chips, tabs, rows,
+  forms…) and its 10 screens.
 
 Nothing here is used by the app or packaged with it.
 
@@ -36,7 +36,7 @@ npm install
 npm run build
 ```
 
-`dist/project/` then holds 73 files, each at the path it has in the design system, and `dist/uploads/` the six logo
+`dist/project/` then holds 77 files, each at the path it has in the design system, and `dist/uploads/` the six logo
 files, named as the design system names them. `npm run build -- Button` rebuilds one card.
 
 ## Checking

@@ -11,7 +11,7 @@ A CSS pattern, not a bundle export: there is no `window.HX3K.Chip` (the bundle's
 | `chip chip-ready` + `<span class="dot" />` | Green label on a 14% green wash, a dot before the words | It converts for the HX Stomp: "A2 Lite", "A2 Standard". |
 | `chip chip-line chip-off` | A line chip in `t3k-muted` | It does not ("Not for the HX Stomp"), and the quiet facts of a conversion ("scaled ÷2"). |
 
-`chips` is the row: it wraps, 6px apart.
+`chips` is the row: it wraps, 6px apart. When the chips are a list in their own right ("In every build", on Install HXtra), it is a `<ul>` of `<li class="chip chip-line">`, with the section's title as its `aria-label`; `chips` takes the bullets away.
 
 ## Rules
 

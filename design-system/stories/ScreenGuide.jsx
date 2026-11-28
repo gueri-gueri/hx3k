@@ -18,6 +18,10 @@ export const LoadOnTheStomp = () => (
             <ExternalLink href="https://wisemandenny.github.io/hxtra/web/">HXtra setup page</ExternalLink>
           </span>
         </div>
+        <button type="button" className="btn btn-outline btn-sm">
+          <Icon name="firmware" />
+          Install HXtra
+        </button>
       </div>
 
       <ol className="steps steps-lg">

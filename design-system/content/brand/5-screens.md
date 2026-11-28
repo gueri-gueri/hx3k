@@ -1,6 +1,6 @@
 # Screens
 
-The app has nine screens. Each has a showcase card under Components, group Screens, built from the same classes and components as the app.
+The app has ten screens. Each has a showcase card under Components, group Screens, built from the same classes and components as the app.
 
 | Screen | Card | Menu entry | What it is made of |
 |---|---|---|---|
@@ -8,7 +8,8 @@ The app has nine screens. Each has a showcase card under Components, group Scree
 | One tone | `ScreenTone` | Tones (stays current) | Back, the `detail` grid, `Chip`s, `Creator`, `Rows` of models |
 | Converted | `ScreenConverted` | Converted, with its count | `PageHead` with actions, `Notice`, `Rows` |
 | Local files | `ScreenLocalFiles` | Local files | `PageHead`, `Dropzone`, `Rows` of results, `Notice` |
-| Load on the HX Stomp | `ScreenGuide` | Load on the HX Stomp | `PageHead`, a one-row card, `Steps`, `Notice`, a section of `Steps` by hand, a card of notes |
+| Install HXtra | `ScreenInstall` | Install HXtra | `PageHead`, `Notice`, `SettingsCard`s (the version, what to have ready, the DSP features with their meter, the other features), a list of `Chip`s, the `Dropzone` or the firmware file's card, the build button and its `Status`, two sections of `Steps` |
+| Load on the HX Stomp | `ScreenGuide` | Load on the HX Stomp | `PageHead`, a one-row card with Install HXtra, `Steps`, `Notice`, a section of `Steps` by hand, a card of notes |
 | Settings | `ScreenSettings` | Settings | `PageHead`, six `SettingsCard`s |
 | Before sign-in | `ScreenSplash` | TONE3000 or Tones | The splash panel: two logos, copy, one primary button |
 | First run | `ScreenSetup` | Tones | The setup panel: `Steps`, `Field` |
@@ -30,6 +31,7 @@ The app has nine screens. Each has a showcase card under Components, group Scree
 | A row's action finished or failed | In the row (`row-status`) |
 | A field's value is wrong | Under the field (`field-error`) |
 | A list could not load | In its place (`Notice kind="error"`) |
+| A long job runs, then ends (building the firmware) | A `Status` card under its button, in place |
 | Something finished that has no row on screen, or a call failed | A `Toast` |
 | The whole app is in an unusual state | The `Banner` |
 | Something the user should know before acting | A `Notice` in the flow of the screen |

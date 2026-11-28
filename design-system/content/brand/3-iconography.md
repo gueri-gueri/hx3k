@@ -2,7 +2,7 @@
 
 ## Icons
 
-Fifteen stroke icons, drawn for this app, all in the `Icon` component. Never draw another icon in a design that uses this system: pick from these, or use a word.
+Seventeen stroke icons, drawn for this app, all in the `Icon` component. Never draw another icon in a design that uses this system: pick from these, or use a word.
 
 - Drawn on a 24 grid: no fill, a 1.8 stroke, round caps and joins.
 - They take `currentColor`, so an icon is the color of the text beside it, or of its status.
@@ -14,6 +14,7 @@ Fifteen stroke icons, drawn for this app, all in the `Icon` component. Never dra
 | `tones` | The Tones menu entry |
 | `wave` | The Converted menu entry; the stand-in for a missing picture |
 | `file` | The Local files menu entry |
+| `firmware` | The Install HXtra menu entry, the guide's button to it, Line 6's firmware file, building it |
 | `guide` | The Load on the HX Stomp menu entry |
 | `settings` | The Settings menu entry |
 | `folder` | Open folder, Show in folder |
@@ -22,6 +23,7 @@ Fifteen stroke icons, drawn for this app, all in the `Icon` component. Never dra
 | `refresh` | Refresh |
 | `trash` | Remove |
 | `upload` | The dropzone |
+| `download` | Save firmware… |
 | `check` | Success: the ok toast, "Saved as…" |
 | `alert` | An error or a warning: the error notice and toast, a failed row, "File not found" |
 | `info` | An info notice |

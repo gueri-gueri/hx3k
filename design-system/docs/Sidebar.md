@@ -19,7 +19,7 @@ A CSS pattern, not a bundle export: there is no `window.HX3K.Sidebar`. It is the
 ## Rules
 
 - The first entry is TONE3000 itself, and it carries TONE3000's full logo instead of an icon and a word. It stays current for as long as the user is on TONE3000's pages.
-- The other entries, in order: Tones (`tones`), Converted (`wave`), Local files (`file`), Load on the HX Stomp (`guide`), Settings (`settings`). A tone's own screen keeps Tones current.
+- The other entries, in order: Tones (`tones`), Converted (`wave`), Local files (`file`), Install HXtra (`firmware`), Load on the HX Stomp (`guide`), Settings (`settings`). A tone's own screen keeps Tones current.
 - At 720px and under the column is a 60px rail: `Hx3kMark` replaces the logo, entries are icons only, counts and labels hide, and the T3K mark replaces the full TONE3000 logo. See `ScreenConverted`.
 
 ## Accessibility

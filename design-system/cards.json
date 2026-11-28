@@ -77,6 +77,13 @@
   "height": 544
  },
  {
+  "name": "Status",
+  "group": "Feedback",
+  "mode": "column",
+  "subtitle": "Building, ready, not the tested file, stopped",
+  "height": 1202
+ },
+ {
   "name": "Field",
   "group": "Forms",
   "mode": "grid",
@@ -93,7 +100,7 @@
   "name": "Segmented",
   "group": "Forms",
   "mode": "column",
-  "height": 163
+  "height": 297
  },
  {
   "name": "SettingsCard",
@@ -101,7 +108,7 @@
   "mode": "column",
   "width": 820,
   "subtitle": "Card of setting rows",
-  "height": 1256
+  "height": 1883
  },
  {
   "name": "Dropzone",
@@ -162,6 +169,16 @@
   "page": true,
   "width": 1240,
   "height": 760
+ },
+ {
+  "name": "ScreenInstall",
+  "group": "Screens",
+  "mode": "single",
+  "surface": false,
+  "page": true,
+  "width": 1240,
+  "height": 2920,
+  "subtitle": "Building and installing HXtra"
  },
  {
   "name": "ScreenGuide",

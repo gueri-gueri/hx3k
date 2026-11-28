@@ -8,9 +8,9 @@ Dark is the default theme; light exists.
 
 - `brand/1-foundations.md` — color, type, space, shape, sizes, layout, states and motion, with the measured contrast of every pair.
 - `brand/2-content.md` — the voice, casing, names, numbers, and how leads, empty states and errors are worded.
-- `brand/3-iconography.md` — the 15 icons, HX3K's logo, and the rules for TONE3000's logos.
+- `brand/3-iconography.md` — the 17 icons, HX3K's logo, and the rules for TONE3000's logos.
 - `brand/4-accessibility.md` — structure, keyboard, what is announced, names.
-- `brand/5-screens.md` — the nine screens, how a screen is put together, and where feedback goes.
+- `brand/5-screens.md` — the ten screens, how a screen is put together, and where feedback goes.
 
 ## Setup
 
@@ -31,7 +31,7 @@ const { HX3KProvider, Creator, FitChip, Notice } = window.HX3K;
 ## Two kinds of card
 
 - **Bundle components** (group "general", 15): the app's real React components at `window.HX3K.*`. Mount them; never rebuild one by hand.
-- **Patterns and screens** (27): what the app builds from CSS classes alone, with no component of its own. Each card's
+- **Patterns and screens** (29): what the app builds from CSS classes alone, with no component of its own. Each card's
   README begins "A CSS pattern, not a bundle export" or "A showcase of the app's own screen": there is nothing to mount.
   Copy the markup of its examples and keep its classes.
 
@@ -40,10 +40,10 @@ const { HX3KProvider, Creator, FitChip, Notice } = window.HX3K;
 | Actions | `Button` |
 | Navigation | `Sidebar`, `Tabs`, `Pager` |
 | Data display | `Chip`, `ToneCard`, `Rows` |
-| Feedback | `EmptyState`, `Toast`, `Banner`, `Skeleton` (and the bundle's `Notice`, `Spinner`) |
+| Feedback | `EmptyState`, `Toast`, `Banner`, `Skeleton`, `Status` (and the bundle's `Notice`, `Spinner`) |
 | Forms | `Field`, `Select`, `Segmented`, `SettingsCard`, `Dropzone` (and the bundle's `Toggle`) |
 | Layout | `PageHead`, `Steps` |
-| Screens | `ScreenTones` (the shell), `ScreenTone`, `ScreenConverted` (the menu as a rail), `ScreenLocalFiles`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000` |
+| Screens | `ScreenTones` (the shell), `ScreenTone`, `ScreenConverted` (the menu as a rail), `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000` |
 
 ## Styling idiom: the app's classes + `--t3k-*` tokens
 
@@ -54,8 +54,8 @@ Style with the existing classes from `components/bundle.css`; color only through
 | Buttons | `btn` + one of `btn-primary` (blue gradient, one per screen), `btn-accent`, `btn-outline`, `btn-quiet`, `btn-danger`; size `btn-sm`, `btn-lg` |
 | Chips | `chip`, `chip-line`, `chip-ready`, `chip-off`, with a `dot` span |
 | Layout | `shell` (232px sidebar + main), `sidebar`, `main`, `topbar`, `content` (scrolls), `page` (max 1120px column, 24px gap), `page-narrow` (760px), `page-head`, `section`, `actions` |
-| Panels | `card` + `setting` rows, `rows` + `row`, `tone-grid` + `tone-card`, `notice`, `empty`, `dropzone` |
-| Forms | `field`, `input`, `input-row`, `select-wrap` + `select`, `segmented`, `toggle`, `field-error` |
+| Panels | `card` + `setting` rows, `rows` + `row`, `tone-grid` + `tone-card`, `notice`, `empty`, `dropzone`, `status` + `progress`, `log` |
+| Forms | `field`, `input`, `input-row`, `select-wrap` + `select`, `segmented`, `toggle`, `setting-controls`, `meter`, `cost`, `field-error` |
 | Text | `link`, `muted`, `small`, `mono`, `selectable`, `sr-only` |
 | Color | `--t3k-canvas`, `--t3k-surface`, `--t3k-surface-2`, `--t3k-line`, `--t3k-line-strong`, `--t3k-fg`, `--t3k-muted`, `--t3k-muted-2`, `--t3k-accent`, `--t3k-on-accent`, `--t3k-primary`, `--t3k-on-primary`, `--t3k-link`, `--t3k-success`, `--t3k-danger`, `--t3k-warning`; the app's own `--hx-edge` (field borders) and `--hx-hover` (hover wash) |
 | Type / shape | `--t3k-font` (Figtree), `--t3k-font-mono` (JetBrains Mono); `--t3k-radius` 12px, `--t3k-radius-sm` 8px; base text 14px/1.5 |
@@ -73,8 +73,8 @@ Style with the existing classes from `components/bundle.css`; color only through
 Gotchas:
 - `Spinner` is an inline span sized by width/height: put it in a flex parent (a `btn`, or a flex column).
 - `ToneImage` needs a sizing class: `tone-image` (16:10, full width) is the card one.
-- `Icon` names: tones, wave, file, guide, settings, folder, external, back, close, check, alert, trash,
-  refresh, upload, info. Icons inherit `currentColor`.
+- `Icon` names: tones, wave, file, firmware, guide, settings, folder, external, back, close, check, alert, trash,
+  refresh, upload, download, info. Icons inherit `currentColor`.
 - Brand: the full `Tone3000Logo` before the short `T3KMark`; the mark goes in compact spots (buttons, origin markers).
 - Two widths change the layout: at 1040px and under a tone's picture stacks over its details; at 720px and under the menu is a rail of icons.
 - The status greens, ambers and reds of chips, rows and toasts are `color-mix()` recipes, not variables: copy them from `brand/1-foundations.md`.
@@ -171,10 +171,10 @@ preserved verbatim from upstream. They are declared inside `components/bundle.cs
 - Actions: `Button`
 - Navigation: `Sidebar`, `Tabs`, `Pager`
 - Data display: `Chip`, `ToneCard`, `Rows`
-- Feedback: `EmptyState`, `Toast`, `Banner`, `Skeleton`
+- Feedback: `EmptyState`, `Toast`, `Banner`, `Skeleton`, `Status`
 - Forms: `Field`, `Select`, `Segmented`, `SettingsCard`, `Dropzone`
 - Layout: `PageHead`, `Steps`
-- Screens: `ScreenTones`, `ScreenTone`, `ScreenConverted`, `ScreenLocalFiles`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000`
+- Screens: `ScreenTones`, `ScreenTone`, `ScreenConverted`, `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000`
 
 ---
 

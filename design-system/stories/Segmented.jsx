@@ -10,3 +10,17 @@ export const Theme = () => {
     </div>
   )
 }
+
+export const BlockCount = () => {
+  // NAM A2 Lite's blocks on Install HXtra: 3 leaves too little room for the DSP features turned on, so it cannot be picked.
+  const [slots, setSlots] = useState(2)
+  return (
+    <div className="segmented" role="group" aria-label="NAM A2 Lite blocks">
+      {[3, 2, 1].map((n) => (
+        <button key={n} type="button" aria-pressed={slots === n} disabled={n === 3} onClick={() => setSlots(n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  )
+}
