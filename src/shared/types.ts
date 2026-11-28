@@ -196,9 +196,9 @@ export interface HxtraChoice {
 
 /** A release of HXtra the app can build. */
 export interface HxtraRelease {
-  /** e.g. "1.2.1" */
+  /** e.g. "1.2.1-hx3k.1" */
   version: string
-  /** e.g. "v1.2.1" */
+  /** e.g. "v1.2.1-hx3k.1" */
   tag: string
   notesUrl: string
   /** The Line 6 firmware file it is built from, e.g. HX_Stomp_v3.80.0_0x103966115.hxf. */
@@ -221,11 +221,11 @@ export interface StockFirmware {
 /** A firmware file built here. */
 export interface HxtraBuild {
   version: string
-  /** e.g. "HXtra_v1.2.1.hxf" */
+  /** e.g. "HXtra_v1.2.1-hx3k.1.hxf" */
   fileName: string
   md5: string
   /**
-   * The very bytes HXtra tested for these features (the release pins the MD5 of
+   * The very bytes the release pins for these features (it pins the MD5 of
    * every build it offers); null when the release pins none for them.
    */
   verified: boolean | null

@@ -24,10 +24,11 @@ app, and it comes back ready for the HX Stomp.
   keeps the unit to itself, and the `.wav` goes in with HX Edit.
 - **Credits**: writes `TONE3000 credits.txt` beside the `.wav` files, with the creator, license and link of each
   capture.
-- **Install HXtra**: builds HXtra 1.2.1 from Line 6's own firmware file with the features you pick, as HXtra's setup
-  page does (the DSP features share the DSP's spare memory, and the screen offers only what fits), checks the result
-  is byte for byte the build HXtra tested, and walks you through installing it with Line 6 Updater. The firmware file
-  never leaves the computer. Like the setup page, the app does not write firmware to the unit: Line 6 Updater does.
+- **Install HXtra**: builds HXtra 1.2.1-hx3k.1 (HXtra 1.2.1 with the tuner's Notes setting, which shows sharps
+  instead of flats, and HX3K's boot picture) from Line 6's own firmware file with the features you pick, as HXtra's setup page does (the DSP
+  features share the DSP's spare memory, and the screen offers only what fits), checks the result is byte for byte the
+  build the release pins, and walks you through installing it with Line 6 Updater. The firmware file never leaves the
+  computer. Like the setup page, the app does not write firmware to the unit: Line 6 Updater does.
 - Interface in Portuguese and English, dark and light themes.
 - Keyboard: **F6** switches between the app's menu and the TONE3000 page (Tab alone does not cross from one to the
   other).
@@ -47,18 +48,30 @@ The HX Stomp needs HXtra installed: from the app's **Install HXtra** screen, or 
 
 ### How it builds HXtra
 
-The build is HXtra's own: its Python tools, run in [Pyodide](https://pyodide.org) 0.26.4 (the version its setup page
-uses) in a worker thread, with the same commands and switches as the setup page's `web/firmware-worker.js`. The app
-ships none of HXtra's build code. The first build downloads it from HXtra's repository at the release's commit, with
-the release's `m4cache.json`, and numpy from Pyodide's CDN (about 13 MB in all), and keeps them in the app's data
-folder; later builds need no network. Every file must have the SHA-256 that
-[`src/main/hxtra/releases/v1.2.1.json`](src/main/hxtra/releases/v1.2.1.json) gives, or the build does not start. The
-result's MD5 is compared with the one HXtra pinned for those features.
+The app offers only HX3K's own releases of HXtra, made in its fork,
+[gueri-gueri/hxtra](https://github.com/gueri-gueri/hxtra): an HXtra release with HX3K's changes, tagged
+`v<HXtra's version>-hx3k.<n>`. The build is HXtra's own: its Python tools, run in [Pyodide](https://pyodide.org) 0.26.4
+(the version its setup page uses) in a worker thread, with the same commands and switches as the setup page's
+`web/firmware-worker.js`. The app ships none of HXtra's build code. The first build downloads it from the fork at the
+release's commit, with the release's `m4cache.json`, and numpy from Pyodide's CDN (about 13 MB in all), and keeps them
+in the app's data folder; later builds need no network. Every file must have the SHA-256 that
+[`src/main/hxtra/releases/v1.2.1-hx3k.1.json`](src/main/hxtra/releases/v1.2.1-hx3k.1.json) gives, or the build does not
+start. The result's MD5 is compared with the one the release pins for those features.
 
-The manifest is written from a clone of HXtra and the release's `m4cache.json`:
+A release is made in a clone of the fork: a branch from HXtra's tag with HX3K's changes, `tools/features/splash.py`'s
+`TEXT` set to the new tag (the boot screen shows it), the pinned default build updated (`tests/test_firmware.py`,
+`web/firmware-worker.js`), committed and tagged. Then, with clang (macOS), the `m4cache.json` that pins every build
+(about an hour):
 
 ```bash
-node scripts/hxtra-release.mjs path/to/hxtra v1.2.1 path/to/m4cache.json > src/main/hxtra/releases/v1.2.1.json
+python3 tools/m4cache.py path/to/HX_Stomp_v3.80.0_0x103966115.hxf -o build/m4cache.json --release v1.2.1-hx3k.1
+```
+
+The branch and tag are pushed to the fork, and a GitHub release of the tag gets the `m4cache.json` attached. The
+manifest is written from that clone and file:
+
+```bash
+node scripts/hxtra-release.mjs path/to/hxtra v1.2.1-hx3k.1 path/to/m4cache.json > src/main/hxtra/releases/v1.2.1-hx3k.1.json
 ```
 
 ## Running
@@ -109,7 +122,7 @@ with no key and no network. It only works outside the packaged app.
 | `npm run hx:probe` | Reads the loaded preset, the setlist's names, the blocks and the User IRs from a real HX Stomp over USB (macOS and Linux, HX Edit closed); changes nothing on it |
 | `HX3K_WAV='… NAM.wav' npm run hx:import` | Writes a converted capture into the first free User IR slot of a real HX Stomp, or into slot `HX3K_SLOT`, and reads it back |
 | `HX3K_POINT=12 npm run hx:point` | Sets the Model of the NAM A2 Lite block in the preset on a real HX Stomp to that slot (changed, not saved), and reads it back |
-| `npm run hxtra:build` | Downloads HXtra 1.2.1's build tools and runs them in Pyodide up to the firmware check, which refuses a file that is not Line 6's. With `HX3K_STOCK_HXF=…/HX_Stomp_v3.80.0_0x103966115.hxf`, it also builds HXtra from that file and checks it is the build HXtra tested. Nothing is written to a unit |
+| `npm run hxtra:build` | Downloads HXtra 1.2.1-hx3k.1's build tools and runs them in Pyodide up to the firmware check, which refuses a file that is not Line 6's. With `HX3K_STOCK_HXF=…/HX_Stomp_v3.80.0_0x103966115.hxf`, it also builds HXtra from that file and checks it is the build the release pins. Nothing is written to a unit |
 | `npm run dist` | Packages with electron-builder into `release/` (dmg/zip, NSIS, AppImage/deb) |
 | `npm run icon` | Regenerates `build/icon.png` from `build/icon.svg` |
 

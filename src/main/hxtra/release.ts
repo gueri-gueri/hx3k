@@ -1,10 +1,12 @@
 // The HXtra releases the app can build, each from its manifest in releases/
-// (written by scripts/hxtra-release.mjs from HXtra's own repository).
+// (written by scripts/hxtra-release.mjs). The app offers only HX3K's own
+// releases, made in its fork of HXtra (gueri-gueri/hxtra): HXtra's, with HX3K's
+// changes, and the MD5 of every build pinned by HX3K.
 
 import { dspFits, slotChoices } from '@shared/hxtra'
 import type { DspTable, HxtraChoice, HxtraRelease } from '@shared/types'
 import { AppError } from '../errors'
-import v121 from './releases/v1.2.1.json'
+import v121hx3k1 from './releases/v1.2.1-hx3k.1.json'
 
 /** What a release's setup page runs, and the hash of every file it loads. */
 export interface HxtraManifest {
@@ -28,14 +30,14 @@ export interface HxtraManifest {
   features: string[]
   options: string[]
   dsp: DspTable
-  /** The MD5 of every build the release tested, by md5Key() of its switches. */
+  /** The MD5 of every build the release pins, by md5Key() of its switches. */
   tested: Record<string, string>
   /** SHA-256 of each file the build reads, by its path in the repository. */
   files: Record<string, string>
 }
 
 /** Newest first. */
-export const RELEASES: HxtraManifest[] = [v121 as HxtraManifest]
+export const RELEASES: HxtraManifest[] = [v121hx3k1 as HxtraManifest]
 
 export function findRelease(version: unknown): HxtraManifest {
   const found = RELEASES.find((r) => r.version === version)

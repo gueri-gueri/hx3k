@@ -6,7 +6,8 @@
 //
 //   node scripts/hxtra-release.mjs <hxtra checkout> <tag> <m4cache.json of that release> > src/main/hxtra/releases/<tag>.json
 //
-// The checkout is a clone of https://github.com/wisemandenny/hxtra; the tag is
+// HX3K offers only its own releases: the checkout is a clone of HX3K's fork of
+// HXtra, https://github.com/gueri-gueri/hxtra, with the tag; the tag is
 // read from it with git, so the files of the working tree do not count. The
 // m4cache.json is the one attached to the GitHub release of that tag.
 
@@ -21,7 +22,7 @@ if (!checkout || !tag || !cachePath) {
   process.exit(2)
 }
 
-const REPOSITORY = 'wisemandenny/hxtra'
+const REPOSITORY = 'gueri-gueri/hxtra'
 const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { maxBuffer: 1 << 28 })
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex')
 

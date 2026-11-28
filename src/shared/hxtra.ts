@@ -105,7 +105,7 @@ export function buildFlags(release: Pick<HxtraRelease, 'features' | 'options' | 
   ]
 }
 
-/** Where a release's m4cache.json keeps the MD5 HXtra tested for these switches. */
+/** Where a release's m4cache.json keeps the MD5 it pins for these switches. */
 export function md5Key(flags: string[], slots: number): string {
   return [...flags, `HX_NAM_SLOTS=${slots}`].sort().join('+')
 }

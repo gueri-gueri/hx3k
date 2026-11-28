@@ -43,8 +43,8 @@ afterAll(() => {
   delete process.env.HX3K_MOCK
 })
 
-const v121 = findRelease('1.2.1')
-const info = releaseInfo(v121)
+const hx3k1 = findRelease('1.2.1-hx3k.1')
+const info = releaseInfo(hx3k1)
 const md5 = (bytes: Uint8Array): string => createHash('md5').update(bytes).digest('hex')
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
 
@@ -59,35 +59,35 @@ function everyChoice(): HxtraChoice[] {
   return out
 }
 
-describe('HXtra 1.2.1', () => {
+describe('HXtra 1.2.1-hx3k.1, HX3K’s release', () => {
   it('is the release offered, built from the stock HX Stomp 3.80.0 file', () => {
-    expect(RELEASES.map((r) => r.version)).toEqual(['1.2.1'])
-    expect(v121.commit).toBe('fb234820083548961a17639240fa0f39ca636d96')
-    expect(v121.stock).toEqual({ unit: 'HX_Stomp', fileName: 'HX_Stomp_v3.80.0_0x103966115.hxf', md5: 'a2cd8f4ae56f49415380270ebc484bf1' })
-    expect(builtName(v121)).toBe('HXtra_v1.2.1.hxf')
-    expect(info.notesUrl).toBe('https://github.com/wisemandenny/hxtra/releases/tag/v1.2.1')
+    expect(RELEASES.map((r) => r.version)).toEqual(['1.2.1-hx3k.1'])
+    expect(hx3k1.commit).toBe('ab3158c571f97025b68e9a67ebf5762ef3ab07a0')
+    expect(hx3k1.stock).toEqual({ unit: 'HX_Stomp', fileName: 'HX_Stomp_v3.80.0_0x103966115.hxf', md5: 'a2cd8f4ae56f49415380270ebc484bf1' })
+    expect(builtName(hx3k1)).toBe('HXtra_v1.2.1-hx3k.1.hxf')
+    expect(info.notesUrl).toBe('https://github.com/gueri-gueri/hxtra/releases/tag/v1.2.1-hx3k.1')
   })
 
   it('builds with the Pyodide its setup page builds with', () => {
     const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8')) as { dependencies: Record<string, string> }
-    expect(pkg.dependencies.pyodide).toBe(v121.pyodide)
-    expect(v121.pyodide).toBe('0.26.4')
+    expect(pkg.dependencies.pyodide).toBe(hx3k1.pyodide)
+    expect(hx3k1.pyodide).toBe('0.26.4')
   })
 
-  it('offers exactly the builds HXtra tested, no more and no fewer', () => {
+  it('offers exactly the builds the release pins, no more and no fewer', () => {
     const offered = new Set(everyChoice().filter((c) => dspFits(info.dsp, c)).map((c) => md5Key(buildFlags(info, c), namSlots(c))))
-    expect([...offered].sort()).toEqual(Object.keys(v121.tested).sort())
+    expect([...offered].sort()).toEqual(Object.keys(hx3k1.tested).sort())
   })
 
   it('starts as the setup page does: two NAM blocks, every DSP feature, real block names off', () => {
-    const start = defaultChoice(v121)
+    const start = defaultChoice(hx3k1)
     expect(start).toEqual({ nam: true, slots: 2, dsp: ['HX_GR', 'HX_FX_GATE', 'HX_GATE_SC', 'HX_CLICK', 'HX_USB_MONITOR'], options: [] })
-    expect(v121.tested[md5Key(buildFlags(info, start), 2)]).toMatch(/^[0-9a-f]{32}$/)
+    expect(hx3k1.tested[md5Key(buildFlags(info, start), 2)]).toMatch(/^[0-9a-f]{32}$/)
   })
 
   it('sets every build’s features, then the ones picked', () => {
     const flags = buildFlags(info, { nam: true, slots: 1, dsp: ['HX_CLICK'], options: ['HX_REAL_NAMES'] })
-    expect(flags).toEqual([...v121.features, 'HX_REAL_NAMES', 'HX_CLICK'])
+    expect(flags).toEqual([...hx3k1.features, 'HX_REAL_NAMES', 'HX_CLICK'])
     expect(md5Key(['B', 'A'], 0)).toBe('A+B+HX_NAM_SLOTS=0')
   })
 })
@@ -96,7 +96,7 @@ describe('The DSP memory', () => {
   const all: HxtraChoice = { nam: true, slots: 2, dsp: [...info.dsp.features], options: [] }
 
   it('counts NAM A2 Lite’s blocks as used, as the setup page’s meter does', () => {
-    // 1.2.1: 14239 words with no NAM, 2528 left by two blocks; the five features take 2022.
+    // 1.2.1-hx3k.1 (as 1.2.1): 14239 words with no NAM, 2528 left by two blocks; the five features take 2022.
     expect(dspUse(info.dsp, all)).toEqual({ total: 14239, nam: 14239 - 2528, used: 2022, left: 2528 - 2022 })
     expect(dspUse(info.dsp, { ...all, nam: false }).nam).toBe(0)
   })
@@ -144,15 +144,15 @@ describe('The DSP memory', () => {
 describe('The release’s build tools', () => {
   const files = { 'build.py': 'print(1)\n', 'tools/a.py': 'A = 1\n' }
   const fake: HxtraManifest = {
-    ...v121,
+    ...hx3k1,
     files: Object.fromEntries(Object.entries(files).map(([p, text]) => [p, sha256(Buffer.from(text))])),
-    cache: { ...v121.cache, sha256: sha256(Buffer.from('{}')) },
+    cache: { ...hx3k1.cache, sha256: sha256(Buffer.from('{}')) },
   }
   const served = (overrides: Record<string, string> = {}) => {
     const asked: string[] = []
     const fetcher = async (url: string): Promise<Uint8Array> => {
       asked.push(url)
-      const path = url.endsWith('/m4cache.json') ? 'm4cache.json' : url.split(`/${v121.commit}/`)[1]
+      const path = url.endsWith('/m4cache.json') ? 'm4cache.json' : url.split(`/${hx3k1.commit}/`)[1]
       const text = overrides[path] ?? (path === 'm4cache.json' ? '{}' : files[path as keyof typeof files])
       return Buffer.from(text)
     }
@@ -160,10 +160,11 @@ describe('The release’s build tools', () => {
   }
 
   it('come from the release’s own commit, and its m4cache.json from the release', () => {
-    const list = sourceList(v121)
-    expect(list).toHaveLength(76)
-    expect(list[0].url).toBe(`https://raw.githubusercontent.com/wisemandenny/hxtra/${v121.commit}/build.py`)
-    expect(list.at(-1)).toEqual({ path: 'm4cache.json', url: 'https://github.com/wisemandenny/hxtra/releases/download/v1.2.1/m4cache.json', sha256: v121.cache.sha256 })
+    const list = sourceList(hx3k1)
+    expect(list).toHaveLength(77)
+    expect(list[0].url).toBe(`https://raw.githubusercontent.com/gueri-gueri/hxtra/${hx3k1.commit}/build.py`)
+    expect(list.map((f) => f.path)).toContain('tools/hx3k_splash.png')     // HX3K's boot picture, the release's default
+    expect(list.at(-1)).toEqual({ path: 'm4cache.json', url: 'https://github.com/gueri-gueri/hxtra/releases/download/v1.2.1-hx3k.1/m4cache.json', sha256: hx3k1.cache.sha256 })
   })
 
   it('are fetched once, then kept', async () => {
@@ -181,7 +182,7 @@ describe('The release’s build tools', () => {
     writeFileSync(join(dir, 'build.py'), 'print(2)\n')
     const third = served()
     await ensureSources(fake, dir, third.fetcher)
-    expect(third.asked).toEqual([`https://raw.githubusercontent.com/wisemandenny/hxtra/${v121.commit}/build.py`])
+    expect(third.asked).toEqual([`https://raw.githubusercontent.com/gueri-gueri/hxtra/${hx3k1.commit}/build.py`])
   })
 
   it('are refused when one is not the release’s', async () => {
@@ -207,7 +208,7 @@ describe('Line 6’s firmware file', () => {
   const dir = join(work, 'stock')
   mkdirSync(dir, { recursive: true })
   const bytes = Buffer.alloc(3_000_000, 7)
-  const right = { stock: { ...v121.stock, md5: md5(bytes) } }
+  const right = { stock: { ...hx3k1.stock, md5: md5(bytes) } }
   const file = (name: string, content: Uint8Array = bytes): string => {
     const path = join(dir, name)
     writeFileSync(path, content)
@@ -223,7 +224,7 @@ describe('Line 6’s firmware file', () => {
 
   it('is refused when it is anything else', async () => {
     await expect(checkStock(file('capture.nam', Buffer.from('{}')), right)).rejects.toMatchObject({ code: 'firmware_not_hxf' })
-    await expect(checkStock(file('HXtra_v1.2.1.hxf'), right)).rejects.toMatchObject({ code: 'firmware_built' })
+    await expect(checkStock(file('HXtra_v1.2.1-hx3k.1.hxf'), right)).rejects.toMatchObject({ code: 'firmware_built' })
     await expect(checkStock(file('HX_Stomp_v3.80.0_HXtra.hxf'), right)).rejects.toMatchObject({ code: 'firmware_built' })
     await expect(checkStock(file('small.hxf', Buffer.alloc(10)), right)).rejects.toMatchObject({ code: 'firmware_wrong' })
     await expect(checkStock(file('other.hxf', Buffer.alloc(3_000_000, 8)), right)).rejects.toMatchObject({ code: 'firmware_wrong' })
@@ -241,18 +242,18 @@ describe('A build, in sample mode', async () => {
   it('is kept with the features it was built with, and its file stays the app’s until saved', async () => {
     await install.setStock(stock)
     const choice: HxtraChoice = { nam: true, slots: 1, dsp: ['HX_GR'], options: [] }
-    const state = await install.buildHxtra('1.2.1', choice, (p) => p.kind === 'step' && steps.push(p.step))
+    const state = await install.buildHxtra('1.2.1-hx3k.1', choice, (p) => p.kind === 'step' && steps.push(p.step))
     expect(steps).toEqual([1, 2, 3, 4, 5, 6])
     expect(state.building).toBe(false)
     expect(state.stock?.path).toBe(stock)
-    expect(state.built).toMatchObject({ version: '1.2.1', fileName: 'HXtra_v1.2.1.hxf', verified: true, choice })
-    expect(state.choices['1.2.1']).toEqual(choice)
+    expect(state.built).toMatchObject({ version: '1.2.1-hx3k.1', fileName: 'HXtra_v1.2.1-hx3k.1.hxf', verified: true, choice })
+    expect(state.choices['1.2.1-hx3k.1']).toEqual(choice)
     expect(state.savedPath).toBeNull()
-    expect(existsSync(join(userData, 'hxtra/builds/HXtra_v1.2.1.hxf'))).toBe(true)
+    expect(existsSync(join(userData, 'hxtra/builds/HXtra_v1.2.1-hx3k.1.hxf'))).toBe(true)
   })
 
   it('never takes features that do not fit', async () => {
-    await expect(install.buildHxtra('1.2.1', { nam: true, slots: 3, dsp: ['HX_GR'], options: [] }, () => undefined)).rejects.toMatchObject({ code: 'invalid' })
+    await expect(install.buildHxtra('1.2.1-hx3k.1', { nam: true, slots: 3, dsp: ['HX_GR'], options: [] }, () => undefined)).rejects.toMatchObject({ code: 'invalid' })
     await expect(install.buildHxtra('1.1.0', info.defaults, () => undefined)).rejects.toMatchObject({ code: 'invalid' })
   })
 
@@ -260,7 +261,7 @@ describe('A build, in sample mode', async () => {
     picked.savePath = stock
     await expect(install.saveBuilt({} as never)).rejects.toMatchObject({ code: 'invalid' })
     expect(readFileSync(stock, 'utf8')).toBe('sample stock')
-    picked.savePath = join(work, 'Downloads', 'HXtra_v1.2.1.hxf')
+    picked.savePath = join(work, 'Downloads', 'HXtra_v1.2.1-hx3k.1.hxf')
     mkdirSync(join(work, 'Downloads'), { recursive: true })
     const state = await install.saveBuilt({} as never)
     expect(state.savedPath).toBe(picked.savePath)
@@ -268,7 +269,7 @@ describe('A build, in sample mode', async () => {
   })
 
   it('can be stopped', async () => {
-    const run = install.buildHxtra('1.2.1', info.defaults, () => {
+    const run = install.buildHxtra('1.2.1-hx3k.1', info.defaults, () => {
       install.cancelBuild()
     })
     await expect(run).rejects.toMatchObject({ code: 'canceled' })

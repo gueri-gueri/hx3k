@@ -1,6 +1,6 @@
 // Installing HXtra from the app, as its setup page does it: the user picks the
 // features, gives Line 6's own firmware file, and the app builds HXtra from it,
-// checks the result against the build HXtra tested, and hands the file to Line 6
+// checks the result against the build the release pins, and hands the file to Line 6
 // Updater. Like the setup page, the app never writes firmware to the unit
 // itself: Line 6 Updater does, and the bootloader that brings the stock firmware
 // back is never touched.

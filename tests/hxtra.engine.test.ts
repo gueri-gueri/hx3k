@@ -11,7 +11,7 @@ import { ensureSources } from '../src/main/hxtra/sources'
 import { buildFlags, md5Key, namSlots } from '../src/shared/hxtra'
 import type { HxtraChoice } from '../src/shared/types'
 
-// The firmware build itself, with HXtra 1.2.1's own tools in Pyodide, outside
+// The firmware build itself, with HXtra 1.2.1-hx3k.1's own tools in Pyodide, outside
 // the app. Skipped unless asked for: the first run downloads the tools (from
 // GitHub) and numpy (from Pyodide's CDN), kept in the system's temporary folder.
 //
@@ -21,9 +21,9 @@ import type { HxtraChoice } from '../src/shared/types'
 //   HX3K_STOCK_HXF=/path/to/HX_Stomp_v3.80.0_0x103966115.hxf npm run hxtra:build
 // also builds HXtra from that file, as the screen starts (two NAM blocks, every
 // DSP feature) and without NAM A2 Lite, and checks each is byte for byte the
-// build HXtra tested. Nothing is written to a unit.
+// build the release pins. Nothing is written to a unit.
 
-const m = findRelease('1.2.1')
+const m = findRelease('1.2.1-hx3k.1')
 const cache = join(tmpdir(), 'hx3k-hxtra-engine')
 const sourcesDir = join(cache, m.version)
 const stockFile = process.env.HX3K_STOCK_HXF
@@ -52,7 +52,7 @@ async function fetchBytes(url: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer())
 }
 
-describe.skipIf(!process.env.HX3K_HXTRA)('Building HXtra 1.2.1', () => {
+describe.skipIf(!process.env.HX3K_HXTRA)('Building HXtra 1.2.1-hx3k.1', () => {
   it('loads the release’s tools, and refuses a file that is not Line 6’s', { timeout: 300_000 }, async () => {
     await ensureSources(m, sourcesDir, fetchBytes, (n) => console.log(`downloaded ${n} files`))
     mkdirSync(cache, { recursive: true })

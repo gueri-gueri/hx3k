@@ -30,8 +30,9 @@ Copyright (C) 2026 Derek Bui and the HXtra contributors.
   web/firmware-worker.js does, and follows its code; the Install HXtra screen
   follows the setup page's steps and wording. HXtra's build tools themselves
   (build.py, tools/, src/m4/, src/sharc/ and the release's m4cache.json) are not
-  in this program: the app downloads them, unmodified, from HXtra's repository
-  at the release's commit, and checks each against its SHA-256.
+  in this program: the app downloads them from HX3K's fork of HXtra
+  (https://github.com/gueri-gueri/hxtra), whose releases are HXtra's with
+  HX3K's changes, at the release's commit, and checks each against its SHA-256.
   HXtra itself builds on hx-stomp-nam-lite by Derek Bui
   (https://github.com/nocaseguy/hx-stomp-nam-lite).
 
