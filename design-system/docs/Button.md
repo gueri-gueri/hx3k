@@ -6,7 +6,7 @@ A CSS pattern, not a bundle export: there is no `window.HX3K.Button`. Write a `<
 
 | Class | Looks like | Use it for |
 |---|---|---|
-| `btn-primary` | `t3k-primary` gradient, `t3k-on-primary` label | The one action a screen exists for: Continue, Save key, Convert all, Connect. One per screen. Where a screen is a sequence, it moves to the next step: on Install HXtra it is Build HXtra 1.2.1 until a build is ready, then Save firmware…, and Build again steps back to `btn-outline`. |
+| `btn-primary` | `t3k-primary` gradient, `t3k-on-primary` label | The one action a screen exists for: Continue, Save key, Convert all, Connect. One per screen. Where a screen is a sequence, it moves to the next step: on Install HXtra it is Build HXtra 1.2.1-hx3k.1 until a build is ready, then Save firmware…, and Build again steps back to `btn-outline`. |
 | `btn-accent` | `t3k-accent` fill, `t3k-on-accent` label | The action of a row when several rows each have one: Convert on a model, Send to the HX Stomp on a converted capture. Once done it steps back: Send again is `btn-outline`, Convert again `btn-quiet`. |
 | `btn-outline` | 1px `t3k-line`, `t3k-fg` label | Everything secondary: Open folder, Show in folder, Choose…, Previous, Next. |
 | `btn-quiet` | No edge, `t3k-muted-2` label | The least weight: Back, Refresh, Cancel, Clear, Remove, Change key, Convert again. |

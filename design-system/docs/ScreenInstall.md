@@ -14,7 +14,7 @@ A `page page-narrow`, in the order of HXtra's own setup page:
 - **Install with Line 6 Updater**: the `Steps` in their large size, the first carrying Save firmware… and Show in folder, the fourth Open Line 6 Updater; then, with NAM A2 Lite in, a single-row card back to Load on the HX Stomp;
 - **Recovery, or going back to stock**: four `Steps` and the note that the bootloader is never changed.
 
-The example is the screen after a build in sample mode that was saved: the choice HXtra's setup page starts with (NAM A2 Lite on 2 blocks, every DSP feature), so 3 blocks cannot be picked, the build verified, and Save firmware… the primary button. Before a build, the build button is the primary one, "Build HXtra 1.2.1", and Save firmware… is outline and disabled. The toggles here do not change the meter: the DSP memory example of `SettingsCard` does.
+The example is the screen after a build in sample mode that was saved: the choice HXtra's setup page starts with (NAM A2 Lite on 2 blocks, every DSP feature), so 3 blocks cannot be picked, the build verified, and Save firmware… the primary button. Before a build, the build button is the primary one, "Build HXtra 1.2.1-hx3k.1", and Save firmware… is outline and disabled. The toggles here do not change the meter: the DSP memory example of `SettingsCard` does.
 
 The words for each feature are HXtra's own, as its setup page and feature guide give them; a feature this version of the app has no words for shows its switch's name, without `HX_` and with spaces for the underscores. The numbers of the DSP memory are words of memory, as HXtra counts them.
 

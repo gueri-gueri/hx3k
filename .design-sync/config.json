@@ -1,0 +1,60 @@
+{
+  "pkg": "hx3k",
+  "globalName": "HX3K",
+  "shape": "package",
+  "srcDir": "src/renderer/src/components",
+  "tsconfig": "tsconfig.web.json",
+  "extraEntries": [
+    "./.design-sync/hx3k-provider.tsx"
+  ],
+  "provider": {
+    "component": "HX3KProvider",
+    "props": {
+      "surface": true
+    }
+  },
+  "extraFonts": [
+    "node_modules/@fontsource-variable/figtree/index.css",
+    "node_modules/@fontsource-variable/jetbrains-mono/index.css"
+  ],
+  "readmeHeader": ".design-sync/conventions.md",
+  "componentSrcMap": {
+    "Avatar": "src/renderer/src/components/ui.tsx",
+    "BrowseButton": "src/renderer/src/components/ui.tsx",
+    "Creator": "src/renderer/src/components/ui.tsx",
+    "ExternalLink": "src/renderer/src/components/ui.tsx",
+    "FitChip": "src/renderer/src/components/ui.tsx",
+    "Notice": "src/renderer/src/components/ui.tsx",
+    "Spinner": "src/renderer/src/components/ui.tsx",
+    "Toggle": "src/renderer/src/components/ui.tsx",
+    "ToneImage": "src/renderer/src/components/ui.tsx",
+    "Hx3kLogo": "src/renderer/src/components/Brand.tsx",
+    "Hx3kMark": "src/renderer/src/components/Brand.tsx",
+    "T3KMark": "src/renderer/src/components/Brand.tsx",
+    "Tone3000Logo": "src/renderer/src/components/Brand.tsx",
+    "Icon": "src/renderer/src/components/Icon.tsx",
+    "Verified": "src/renderer/src/components/Icon.tsx"
+  },
+  "overrides": {
+    "Icon": {
+      "cardMode": "column"
+    }
+  },
+  "dtsPropsFor": {
+    "Avatar": "/** Username; its first letter is the fallback when there is no picture. */ name: string; src: string | null | undefined; /** Pixel size (default 22). */ size?: number;",
+    "BrowseButton": "/** The larger size, for empty states and the splash. */ large?: boolean;",
+    "Creator": "/** A TONE3000 user: avatar, @username and a verified tick. */ user: { username: string; avatar_url: string | null; is_verified: boolean }; /** Avatar size in px (default 22). */ size?: number;",
+    "ExternalLink": "href: string; children: React.ReactNode;",
+    "FitChip": "/** 'ready': an A2 tone that converts (green dot, \"A2 Lite\"); 'no': not for the HX Stomp. */ fit: 'ready' | 'no';",
+    "Hx3kLogo": "className?: string;",
+    "Hx3kMark": "className?: string;",
+    "Icon": "name: 'tones' | 'wave' | 'file' | 'guide' | 'settings' | 'folder' | 'external' | 'back' | 'close' | 'check' | 'alert' | 'trash' | 'refresh' | 'upload' | 'download' | 'firmware' | 'info'; /** Extra class beside \"icon\". */ className?: string;",
+    "Notice": "kind?: 'info' | 'error'; children: React.ReactNode;",
+    "Spinner": "/** With a label it is a status of its own (role=status); without, it is decoration beside text that says what is happening. */ label?: string;",
+    "T3KMark": "className?: string; /** When text beside it already names TONE3000 (empty alt). */ decorative?: boolean;",
+    "Toggle": "checked: boolean; onChange: (next: boolean) => void; /** Accessible name; the switch has no visible text. */ label: string; /** Dimmed and not clickable: a choice that cannot be taken now. */ disabled?: boolean;",
+    "Tone3000Logo": "className?: string;",
+    "ToneImage": "/** Image URL; null/undefined or a failed load shows a neutral wave stand-in. */ src: string | null | undefined; /** Sizing class: \"tone-image\" (card, 16:10), \"detail-image\" (tone page), \"thumb-image\" (list thumbnail). */ className: string;",
+    "Verified": "/** Accessible name, e.g. \"Verified creator\". */ title: string;"
+  }
+}
