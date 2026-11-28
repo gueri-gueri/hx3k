@@ -53,10 +53,10 @@ These are TONE3000's official assets and its trademarks, shown as its API terms 
 
 | File | Use |
 |---|---|
-| `assets/TONE3000/tone3000-logo.svg` | The full logo: entry points and first exposure. The TONE3000 menu entry (17px tall), "Powered by" (22px), the splash (30px), the setup panel (26px), the account row in Settings (22px). `Tone3000Logo` in the bundle. |
-| `assets/TONE3000/t3k-mark.svg` | The compact mark: the Browse button and the "more" card (14px), the origin marker on a converted capture (9px), and the menu as a rail (12 and 14px). `T3KMark` in the bundle. |
+| `assets/TONE3000/tone3000-logo.svg` | The full logo: entry points and first exposure. "Powered by" at the menu's foot (22px), the splash (30px), the setup panel (26px), the account row in Settings (22px). `Tone3000Logo` in the bundle. |
+| `assets/TONE3000/t3k-mark.svg` | The compact mark: the Browse button, the menu's TONE3000 entry included, and the "more" card (14px), the origin marker on a converted capture (9px), and the menu as a rail (12 and 14px). `T3KMark` in the bundle. |
 
-- **The full logo before the short mark.** A user must have seen "TONE3000" in full before meeting "T3K": the full logo is on the splash and in the menu of every screen, and the mark only in compact places.
+- **The full logo before the short mark.** A user must have seen "TONE3000" in full before meeting "T3K": the full logo is on the splash and at the foot of the menu of every screen, and the mark only in compact places.
 - **Never recolored, stretched or cropped.** Set its height and let the width follow.
 - Beside words that already name TONE3000, the mark is decorative (`<T3KMark decorative />`, an empty `alt`), so the name is not read twice.
 - The lockup on the splash is the two logos with a "×" between them, HX3K's first. Use it nowhere else.

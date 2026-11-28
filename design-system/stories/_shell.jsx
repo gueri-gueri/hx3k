@@ -1,10 +1,9 @@
 // The app's shell (src/renderer/src/App.tsx), for the screen showcases: the menu, the top bar and the content area.
 import { ME } from './_sample.jsx'
 
-const { Avatar, Hx3kLogo, Hx3kMark, Icon, T3KMark, Tone3000Logo } = window.HX3K
+const { Avatar, BrowseButton, Hx3kLogo, Hx3kMark, Icon, T3KMark, Tone3000Logo } = window.HX3K
 
 const NAV = [
-  { view: 'tone3000' },
   { view: 'tones', icon: 'tones', label: 'Tones' },
   { view: 'converted', icon: 'wave', label: 'Converted' },
   { view: 'local', icon: 'file', label: 'Local files' },
@@ -21,23 +20,14 @@ export function Menu({ current, count = 0, keysHint = false }) {
         <div className="wordmark-tag">TONE3000 captures for the HX Stomp</div>
       </div>
       <Hx3kMark className="when-rail" />
-      {NAV.map((item) => {
-        const name = item.label ?? 'TONE3000'
-        return (
-          <button key={item.view} type="button" className="nav-item" aria-label={name} aria-current={current === item.view ? 'page' : undefined}>
-            {item.icon ? (
-              <Icon name={item.icon} />
-            ) : (
-              <>
-                <Tone3000Logo className="when-wide" />
-                <T3KMark className="when-rail" decorative />
-              </>
-            )}
-            {item.label && <span className="nav-label">{name}</span>}
-            {item.view === 'converted' && count > 0 && <span className="nav-count">{count}</span>}
-          </button>
-        )
-      })}
+      <BrowseButton menu current={current === 'tone3000'} />
+      {NAV.map((item) => (
+        <button key={item.view} type="button" className="nav-item" aria-label={item.label} aria-current={current === item.view ? 'page' : undefined}>
+          <Icon name={item.icon} />
+          <span className="nav-label">{item.label}</span>
+          {item.view === 'converted' && count > 0 && <span className="nav-count">{count}</span>}
+        </button>
+      ))}
       <div className="sidebar-foot">
         {keysHint && (
           <p className="keys-hint">

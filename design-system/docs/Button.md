@@ -11,7 +11,7 @@ A CSS pattern, not a bundle export: there is no `window.HX3K.Button`. Write a `<
 | `btn-outline` | 1px `t3k-line`, `t3k-fg` label | Everything secondary: Open folder, Show in folder, Choose…, Previous, Next. |
 | `btn-quiet` | No edge, `t3k-muted-2` label | The least weight: Back, Refresh, Cancel, Clear, Remove, Change key, Convert again. |
 | `btn-danger` | 1px `t3k-danger`, `t3k-danger` label | The confirmation of a destructive action, never the first click: Move to trash. |
-| `btn-browse` | `t3k-surface` fill, the T3K mark | Only through the `BrowseButton` component. |
+| `btn-browse` | `t3k-surface` fill, the T3K mark | Only through the `BrowseButton` component: in an empty state, and with `menu` as the menu's TONE3000 entry (`btn-browse-menu`, see `Sidebar`). |
 
 ## Sizes
 

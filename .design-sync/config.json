@@ -42,7 +42,7 @@
   },
   "dtsPropsFor": {
     "Avatar": "/** Username; its first letter is the fallback when there is no picture. */ name: string; src: string | null | undefined; /** Pixel size (default 22). */ size?: number;",
-    "BrowseButton": "/** The larger size, for empty states and the splash. */ large?: boolean;",
+    "BrowseButton": "/** The larger size, for empty states and the splash. */ large?: boolean; /** The menu's TONE3000 entry: as wide as the menu, only the mark on the rail. */ menu?: boolean; /** With menu: the user is on TONE3000's pages (aria-current, a t3k-fg line). */ current?: boolean;",
     "Creator": "/** A TONE3000 user: avatar, @username and a verified tick. */ user: { username: string; avatar_url: string | null; is_verified: boolean }; /** Avatar size in px (default 22). */ size?: number;",
     "ExternalLink": "href: string; children: React.ReactNode;",
     "FitChip": "/** 'ready': an A2 tone that converts (green dot, \"A2 Lite\"); 'no': not for the HX Stomp. */ fit: 'ready' | 'no';",
