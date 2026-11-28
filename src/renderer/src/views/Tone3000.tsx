@@ -54,7 +54,7 @@ export function Tone3000Stage({ onDone }: { onDone(result: AuthResult): void }):
 
     // F6 in TONE3000's page: the keyboard lands on this screen's entry in the menu.
     const offExit = hx.onAuthKeyboardExit(() => {
-      document.querySelector<HTMLElement>('.nav-item[aria-current="page"]')?.focus()
+      document.querySelector<HTMLElement>('.sidebar [aria-current="page"]')?.focus()
     })
     // F6 in the app: back into TONE3000's page.
     const onKey = (e: KeyboardEvent): void => {

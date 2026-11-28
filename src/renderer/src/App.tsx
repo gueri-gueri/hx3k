@@ -3,7 +3,7 @@ import type { AppState, AuthResult, ConversionRecord, ToneListKind, TonePage } f
 import { HxError, LINKS, call, hx } from './api'
 import { Hx3kLogo, Hx3kMark, T3KMark, Tone3000Logo } from './components/Brand'
 import { Icon, type IconName } from './components/Icon'
-import { Avatar, Spinner } from './components/ui'
+import { Avatar, BrowseButton, Spinner } from './components/ui'
 import { type AppContext, Ctx, SCREEN_TITLE_ID, type View } from './context'
 import { type Key, errorText, resolveLang, translator } from './i18n'
 import { ConvertedView } from './views/Converted'
@@ -21,12 +21,11 @@ interface Toast {
   text: string
 }
 
-type NavItem = { view: Exclude<View['name'], 'tone'>; icon?: IconName; label?: Key }
+type NavItem = { view: Exclude<View['name'], 'tone' | 'tone3000'>; icon: IconName; label: Key }
 
-// TONE3000 is a place in the app like the others: its entry is in the menu, and
-// stays selected for as long as the user is on TONE3000's pages.
+// TONE3000 is a place in the app like the others: its entry, the Browse button,
+// heads the menu and stays selected for as long as the user is on its pages.
 const NAV: NavItem[] = [
-  { view: 'tone3000' },
   { view: 'tones', icon: 'tones', label: 'nav.tones' },
   { view: 'converted', icon: 'wave', label: 'nav.converted' },
   { view: 'local', icon: 'file', label: 'nav.local' },
@@ -266,8 +265,10 @@ export function App(): ReactNode {
           </div>
           <Hx3kMark className="when-rail" />
 
+          <BrowseButton menu current={current === 'tone3000'} />
+
           {NAV.map((item) => {
-            const name = item.label ? t(item.label) : 'TONE3000'
+            const name = t(item.label)
             return (
               <button
                 key={item.view}
@@ -275,20 +276,11 @@ export function App(): ReactNode {
                 className="nav-item"
                 aria-label={name}
                 aria-current={current === item.view ? 'page' : undefined}
-                title={item.view === 'tone3000' ? t('browse.title') : name}
+                title={name}
                 onClick={() => go({ name: item.view })}
               >
-                {/* An entry point to TONE3000 carries its full logo (its compact mark
-                    where the menu is only a rail); the others an icon and a word. */}
-                {item.icon ? (
-                  <Icon name={item.icon} />
-                ) : (
-                  <>
-                    <Tone3000Logo className="when-wide" />
-                    <T3KMark className="when-rail" decorative />
-                  </>
-                )}
-                {item.label && <span className="nav-label">{name}</span>}
+                <Icon name={item.icon} />
+                <span className="nav-label">{name}</span>
                 {item.view === 'converted' && library.length > 0 && <span className="nav-count">{library.length}</span>}
               </button>
             )

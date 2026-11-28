@@ -223,18 +223,12 @@ p {
   color: var(--t3k-fg);
 }
 
-/* Where the user is. The ring carries it (the fill alone is too faint to tell,
-   and the TONE3000 entry has no word to make bold). */
+/* Where the user is. The ring carries it: the fill alone is too faint to tell. */
 .nav-item[aria-current='page'] {
   background: var(--t3k-surface-2);
   color: var(--t3k-fg);
   font-weight: 600;
   box-shadow: inset 0 0 0 1px var(--t3k-fg);
-}
-
-.nav-item .t3k-logo {
-  height: 17px;
-  margin: 1px 0;
 }
 
 .nav-label {
@@ -471,6 +465,23 @@ kbd {
 
 .btn-browse:hover:not(:disabled) {
   border-color: var(--t3k-line-strong);
+  background: var(--t3k-surface-2);
+}
+
+/* The menu's TONE3000 entry: as wide as the menu, its mark in line with the
+   icons of the entries below (10px in, counting the 1px line). */
+.btn-browse-menu {
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 9px;
+  margin-bottom: 6px;
+}
+
+/* Where the user is, as on the other entries: the fill and a line of t3k-fg. */
+.btn-browse-menu[aria-current='page'],
+.btn-browse-menu[aria-current='page']:hover:not(:disabled) {
+  border-color: var(--t3k-fg);
   background: var(--t3k-surface-2);
 }
 
@@ -1698,7 +1709,16 @@ kbd {
     padding: 10px 0;
   }
 
-  .nav-item .t3k-mark {
+  .btn-browse-menu {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .btn-browse-menu .browse-label {
+    display: none;
+  }
+
+  .btn-browse-menu .t3k-mark {
     height: 12px;
   }
 

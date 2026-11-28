@@ -68,13 +68,26 @@ export function FitChip({ fit }: { fit: Fit }): ReactNode {
   )
 }
 
-/** The persistent way into the full TONE3000 catalog (the Select flow). */
-export function BrowseButton({ large }: { large?: boolean }): ReactNode {
+/**
+ * The persistent way into the full TONE3000 catalog (the Select flow). With
+ * `menu` it is the menu's TONE3000 entry: as wide as the menu, `current` while
+ * the user is on TONE3000's pages, and only its mark where the menu is a rail.
+ */
+export function BrowseButton({ large, menu, current }: { large?: boolean; menu?: boolean; current?: boolean }): ReactNode {
   const { t, browse } = useApp()
+  const size = large ? ' btn-lg' : menu ? ' btn-browse-menu' : ''
   return (
-    <button type="button" className={large ? 'btn btn-browse btn-lg' : 'btn btn-browse'} onClick={browse} title={t('browse.title')}>
+    <button
+      type="button"
+      className={`btn btn-browse${size}`}
+      onClick={browse}
+      title={t('browse.title')}
+      // The rail hides the words, so the menu's entry keeps them as its name.
+      aria-label={menu ? t('browse.button') : undefined}
+      aria-current={current ? 'page' : undefined}
+    >
       <T3KMark decorative />
-      {t('browse.button')}
+      <span className="browse-label">{t('browse.button')}</span>
     </button>
   )
 }

@@ -127,9 +127,10 @@ try {
   }
   const focused = () => page.evaluate(() => (document.activeElement === document.body ? 'body' : `${document.activeElement.tagName.toLowerCase()}.${document.activeElement.className}`))
 
-  // TONE3000 is an entry of the menu, selected for as long as the user is on its pages.
-  const menu = (name) => page.locator('.nav-item', { has: name === 'TONE3000' ? page.locator('img[alt="TONE3000"]') : page.getByText(name, { exact: true }) })
-  const selected = page.locator('.nav-item[aria-current="page"]')
+  // TONE3000 is an entry of the menu (its Browse button), selected for as long as the user is on its pages.
+  const menu = (name) => (name === 'TONE3000' ? page.locator('.sidebar .btn-browse') : page.locator('.nav-item', { has: page.getByText(name, { exact: true }) }))
+  const selected = page.locator('.sidebar [aria-current="page"]')
+  const onTone3000 = page.locator('.sidebar .btn-browse[aria-current="page"]')
 
   // The splash comes before any sign-in, with the full TONE3000 logo and a title of its own.
   await page.getByRole('button', { name: 'Continue' }).waitFor()
@@ -140,7 +141,7 @@ try {
 
   // Continue goes to TONE3000's page, laid exactly over its place beside the menu.
   await page.getByRole('button', { name: 'Continue' }).click()
-  await selected.locator('img[alt="TONE3000"]').waitFor()
+  await onTone3000.waitFor()
   await page.locator('main.stage').waitFor()
   await catalogOpen()
   const stage = await page.locator('main.stage').boundingBox()
@@ -154,7 +155,7 @@ try {
   // and the menu says so. Tab alone never crosses between the two pages.
   await page.getByText('moves between this menu and TONE3000').waitFor()
   await keyInCatalog('F6')
-  await page.waitForFunction(() => document.activeElement?.matches('.nav-item[aria-current="page"]'))
+  await page.waitForFunction(() => document.activeElement?.matches('.sidebar [aria-current="page"]'))
   // F6 again, from the app, goes back in; so does Tab on reaching the page's place.
   await page.keyboard.press('F6')
   await page.locator('.stage button').focus()
@@ -241,7 +242,7 @@ try {
 
   // Going to TONE3000 from the menu selects it; leaving closes the visit for good.
   await menu('TONE3000').click()
-  await selected.locator('img[alt="TONE3000"]').waitFor()
+  await onTone3000.waitFor()
   await catalogOpen()
   await menu('Local files').click()
   await page.getByRole('heading', { name: 'Local files' }).waitFor()
@@ -387,7 +388,7 @@ try {
   await page.getByRole('button', { name: 'Continuar' }).waitFor()
   await menu('TONE3000').click()
   await page.getByRole('button', { name: 'Continuar' }).waitFor()
-  await selected.locator('img[alt="TONE3000"]').waitFor()
+  await onTone3000.waitFor()
   assert.equal(await page.locator('main.stage').count(), 0)
 
   assert.deepEqual(errors, [], 'errors in the page')
