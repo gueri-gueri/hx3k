@@ -81,14 +81,14 @@ export const InstallHxtra = () => (
               <span className="meter-nam" style={{ width: `${(100 * 11711) / 14239}%` }} />
               <span className="meter-used" style={{ width: `${(100 * 2022) / 14239}%` }} />
             </div>
-            <p className="meter-text">DSP memory: 13733 of 14239 words used, 506 left</p>
+            <p className="meter-text">DSP memory: 13,733 of 14,239 words used, 506 left</p>
           </div>
 
           <div className="setting">
             <div className="setting-text">
               <strong>NAM A2 Lite blocks</strong>
               <span>The most NAM A2 Lite blocks that play a capture in one preset; a further one plays none. Off: no NAM A2 Lite.</span>
-              <span className="cost">Uses 11711 words</span>
+              <span className="cost">Uses 11,711 words</span>
             </div>
             <div className="setting-controls">
               <div className="segmented" role="group" aria-label="NAM A2 Lite blocks">

@@ -16,7 +16,7 @@ import { HxError, LINKS, call, hx } from '../api'
 import { Icon } from '../components/Icon'
 import { ExternalLink, Notice, Spinner, Toggle } from '../components/ui'
 import { SCREEN_TITLE_ID, useApp, useScreenTitle } from '../context'
-import { type Key, type T, errorText } from '../i18n'
+import { type Key, type T, errorText, formatNumber } from '../i18n'
 
 /** A feature's name: the release may bring one this version of the app has no words for. */
 function featureName(t: T, id: string): string {
@@ -31,11 +31,19 @@ function featureHelp(t: T, id: string): string | null {
   return help === key ? null : help
 }
 
+/** What a build came to: the card under the build button says it, and so does the announcement when the build ends. */
+function outcome(t: T, verified: boolean | null): { cls: string; icon: 'check' | 'alert'; title: string; text: string } {
+  if (verified === true) return { cls: 'status status-ok', icon: 'check', title: t('install.ok.title'), text: t('install.ok.text') }
+  if (verified === false) return { cls: 'status status-bad', icon: 'alert', title: t('install.odd.title'), text: t('install.odd.text') }
+  return { cls: 'status status-ok', icon: 'check', title: t('install.unpinned.title'), text: t('install.unpinned.text') }
+}
+
 /** The DSP features, NAM A2 Lite's blocks and the other features, as the setup page offers them. */
 function Features({ release, choice, onChange, disabled }: { release: HxtraRelease; choice: HxtraChoice; onChange(next: HxtraChoice): void; disabled: boolean }): ReactNode {
-  const { t } = useApp()
+  const { t, lang } = useApp()
   const { dsp } = release
   const use = dspUse(dsp, choice)
+  const num = (n: number): string => formatNumber(n, lang)
   const pct = (n: number): string => `${(100 * Math.max(0, n)) / use.total}%`
   const namName = t('install.nam')
 
@@ -54,14 +62,14 @@ function Features({ release, choice, onChange, disabled }: { release: HxtraRelea
               <span className="meter-nam" style={{ width: pct(use.nam) }} />
               <span className="meter-used" style={{ width: pct(use.used) }} />
             </div>
-            <p className="meter-text">{t('install.dsp.used', { used: use.nam + use.used, room: use.total, left: use.left })}</p>
+            <p className="meter-text">{t('install.dsp.used', { used: num(use.nam + use.used), room: num(use.total), left: num(use.left) })}</p>
           </div>
 
           <div className="setting">
             <div className="setting-text">
               <strong>{namName}</strong>
               <span>{t('install.nam.help')}</span>
-              <span className="cost">{t('install.cost', { cost: use.nam })}</span>
+              <span className="cost">{t('install.cost', { cost: num(use.nam) })}</span>
             </div>
             <div className="setting-controls">
               <div className="segmented" role="group" aria-label={namName}>
@@ -92,7 +100,7 @@ function Features({ release, choice, onChange, disabled }: { release: HxtraRelea
                 <div className="setting-text">
                   <strong>{name}</strong>
                   {help && <span>{help}</span>}
-                  <span className={can ? 'cost' : 'cost cost-full'}>{can ? t('install.cost', { cost }) : t('install.full', { cost, left: use.left })}</span>
+                  <span className={can ? 'cost' : 'cost cost-full'}>{can ? t('install.cost', { cost: num(cost) }) : t('install.full', { cost: num(cost), left: num(use.left) })}</span>
                 </div>
                 <Toggle checked={on} label={name} disabled={disabled || !can} onChange={(next) => onChange(withFeature(release, choice, id, next))} />
               </div>
@@ -247,7 +255,7 @@ export function InstallView(): ReactNode {
     try {
       const next = await call(hx.hxtraBuild(release.version, choice))
       take(next)
-      announce(next.built?.verified ? t('install.ok.title') : t('install.unpinned.title'))
+      announce(outcome(t, next.built?.verified ?? null).title)
     } catch (err) {
       if (!(err instanceof HxError && err.code === 'canceled')) {
         setStopped(errorText(err, t))
@@ -270,14 +278,7 @@ export function InstallView(): ReactNode {
   }
 
   const fileName = built?.fileName ?? `HXtra_${release.tag}.hxf`
-  const result =
-    current && built
-      ? built.verified === true
-        ? { cls: 'status status-ok', icon: 'check' as const, title: t('install.ok.title'), text: t('install.ok.text') }
-        : built.verified === false
-          ? { cls: 'status status-bad', icon: 'alert' as const, title: t('install.odd.title'), text: t('install.odd.text') }
-          : { cls: 'status status-ok', icon: 'check' as const, title: t('install.unpinned.title'), text: t('install.unpinned.text') }
-      : null
+  const result = current && built ? outcome(t, built.verified) : null
   const ready = current && built?.verified !== false
 
   return (

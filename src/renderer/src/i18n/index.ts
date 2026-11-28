@@ -23,6 +23,11 @@ export function translator(lang: Lang): T {
   }
 }
 
+/** A number as the language writes it: 13,733 in English, 13.733 in Portuguese. */
+export function formatNumber(n: number, lang: Lang): string {
+  return new Intl.NumberFormat(lang).format(n)
+}
+
 /**
  * The converter explains itself in English (it is HXtra's file, unchanged).
  * Its usual refusals are worded here in the user's language; anything else

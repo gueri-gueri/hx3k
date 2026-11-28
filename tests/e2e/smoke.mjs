@@ -309,11 +309,11 @@ try {
   await page.getByRole('button', { name: 'Install HXtra' }).last().click()
   await page.getByRole('heading', { level: 1, name: 'Install HXtra' }).waitFor()
   assert.equal((await selected.innerText()).trim(), 'Install HXtra')
-  await page.getByText('DSP memory: 13733 of 14239 words used, 506 left').waitFor()
+  await page.getByText('DSP memory: 13,733 of 14,239 words used, 506 left').waitFor()
   // Every DSP feature is on, so three NAM blocks do not fit beside them.
   assert.equal(await page.getByRole('button', { name: '3', exact: true }).isDisabled(), true)
   await page.getByRole('switch', { name: 'Gain reduction meter' }).click()
-  await page.getByText('DSP memory: 12953 of 14239 words used, 1286 left').waitFor()
+  await page.getByText('DSP memory: 12,953 of 14,239 words used, 1,286 left').waitFor()
   await page.getByRole('switch', { name: 'Gain reduction meter' }).click()
   assert.equal(await page.getByRole('button', { name: 'Build HXtra 1.2.1' }).isDisabled(), true, 'no build without the firmware file')
   const stock = join(work, 'HX_Stomp_v3.80.0_0x103966115.hxf')
@@ -348,6 +348,9 @@ try {
   await page.locator('.tone-card .tone-title').first().waitFor()
   await page.waitForTimeout(250)
   await shot('tones-pt-light')
+  // Numbers as Portuguese writes them.
+  await menu('Instalar o HXtra').click()
+  await page.getByText('Memória do DSP: 13.733 de 14.239 palavras usadas, restam 506').waitFor()
 
   // Zoomed to 200% (the default window, then the smallest one): the menu becomes
   // a rail and nothing runs off the side.

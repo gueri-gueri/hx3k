@@ -58,6 +58,7 @@ export const DspMemory = () => {
   const left = total - nam - used
   const fit = [3, 2, 1].find((n) => room[n] >= used)
   const pct = (n) => `${(100 * n) / total}%`
+  const num = (n) => n.toLocaleString('en')
   return (
     <div className="card">
       <div className="dsp-room">
@@ -66,14 +67,14 @@ export const DspMemory = () => {
           <span className="meter-used" style={{ width: pct(used) }} />
         </div>
         <p className="meter-text">
-          DSP memory: {nam + used} of {total} words used, {left} left
+          DSP memory: {num(nam + used)} of {num(total)} words used, {num(left)} left
         </p>
       </div>
       <div className="setting">
         <div className="setting-text">
           <strong>NAM A2 Lite blocks</strong>
           <span>The most NAM A2 Lite blocks that play a capture in one preset; a further one plays none. Off: no NAM A2 Lite.</span>
-          <span className="cost">Uses {nam} words</span>
+          <span className="cost">Uses {num(nam)} words</span>
         </div>
         <div className="setting-controls">
           <div className="segmented" role="group" aria-label="NAM A2 Lite blocks">
@@ -101,7 +102,7 @@ export const DspMemory = () => {
             <div className="setting-text">
               <strong>{name}</strong>
               <span className={can ? 'cost' : 'cost cost-full'}>
-                {can ? `Uses ${cost} words` : `Needs ${cost} words, ${left} left: turn off another feature or pick fewer NAM blocks.`}
+                {can ? `Uses ${num(cost)} words` : `Needs ${num(cost)} words, ${num(left)} left: turn off another feature or pick fewer NAM blocks.`}
               </span>
             </div>
             <Toggle

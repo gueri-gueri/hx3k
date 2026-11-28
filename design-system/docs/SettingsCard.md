@@ -16,7 +16,7 @@ A CSS pattern, not a bundle export: there is no `window.HX3K.SettingsCard`. Sour
 | `cost`, `cost-full` | Inside `setting-text`, under the help line: what the setting takes ("Uses 291 words"), 12px with tabular figures. `cost-full` is `t3k-warning` and says what to do instead: "Needs 780 words, 8 left: turn off another feature or pick fewer NAM blocks." |
 | `dsp-room` | A card's first block, above its rows: a meter and its line, 14px 16px padding, a `t3k-line` rule under it. |
 | `meter`, `meter-nam`, `meter-used` | An 8px pill of `t3k-surface-2` that two spans fill from the left: what NAM A2 Lite's blocks take in `t3k-link`, then what the features turned on take in `t3k-muted-2`. What is left stays empty. |
-| `meter-text` | The meter's line: 13px `t3k-muted`, tabular figures, the used, the whole and what is left ("DSP memory: 13733 of 14239 words used, 506 left"). |
+| `meter-text` | The meter's line: 13px `t3k-muted`, tabular figures, the used, the whole and what is left ("DSP memory: 13,733 of 14,239 words used, 506 left"), each number grouped as the language writes it. |
 | `path`, `account`, `note` | Inside `setting-text`: a mono path (13px, weight 500); the signed-in account (14px, `t3k-fg`); a full-size line of text in `t3k-muted-2` for a card of notes. |
 | `about` | With `card`: a padded column of paragraphs, for the About block. |
 
