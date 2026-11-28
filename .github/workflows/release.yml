@@ -85,6 +85,9 @@ jobs:
     name: Package (${{ matrix.name }})
     needs: [version, test]
     runs-on: ${{ matrix.os }}
+    env:
+      # A step's if cannot read secrets: whether the signing certificate is set.
+      HAS_MAC_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -112,16 +115,55 @@ jobs:
       - name: Set the version in package.json
         run: npm version ${{ needs.version.outputs.version }} --no-git-tag-version --allow-same-version
 
+      # The macOS app is signed with the self-signed certificate of
+      # scripts/make-mac-signing-cert.sh, kept in the secrets MAC_CERT_P12 and
+      # MAC_CERT_PASSWORD: one signature in every build, so the Keychain keeps
+      # trusting the app across updates. Without the secrets, it is signed ad hoc.
+      # electron-builder takes only an identity the system trusts, so the
+      # certificate is trusted for code signing first, on this runner only.
+      - name: Trust the signing certificate
+        if: runner.os == 'macOS' && env.HAS_MAC_CERT == 'true'
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          p12="$RUNNER_TEMP/hx3k-signing.p12"
+          echo "$MAC_CERT_P12" | base64 --decode > "$p12"
+          openssl pkcs12 -in "$p12" -passin env:MAC_CERT_PASSWORD -nokeys -clcerts \
+            | openssl x509 -outform der -out "$RUNNER_TEMP/hx3k-signing.cer"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign \
+            -k /Library/Keychains/System.keychain "$RUNNER_TEMP/hx3k-signing.cer"
+          {
+            echo "CSC_LINK=$p12"
+            echo "CSC_KEY_PASSWORD=$MAC_CERT_PASSWORD"
+            echo "MAC_IDENTITY=HX3K Code Signing"
+          } >> "$GITHUB_ENV"
+
       # "--publish never": electron-builder would otherwise try to upload by
       # itself. The release job below does that, once, for all three.
       - name: Build and package
-        run: npm run dist -- --publish never
+        shell: bash
+        run: npm run dist -- --publish never ${MAC_IDENTITY:+"-c.mac.identity=$MAC_IDENTITY"}
         env:
           # Optional. Set the repository variable T3K_PUBLISHABLE_KEY to embed the
           # TONE3000 publishable key; without it the app asks for one on first run.
           MAIN_VITE_T3K_PUBLISHABLE_KEY: ${{ vars.T3K_PUBLISHABLE_KEY }}
-          # There is no signing certificate: do not look for one in the keychain.
+          # Sign only with the certificate named above, never with whatever the
+          # runner's keychain holds.
           CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      # A signature from the certificate names it in the app's designated
+      # requirement; an ad hoc one names only a hash of the code, and would
+      # bring the password prompt back.
+      - name: Check the signature
+        if: runner.os == 'macOS' && env.MAC_IDENTITY != ''
+        run: |
+          app="$(ls -d release/mac*/HX3K.app | head -n 1)"
+          codesign --verify --deep --strict "$app"
+          req="$(codesign -d -r- "$app" 2>&1)"
+          echo "$req"
+          echo "$req" | grep -q 'identifier "app.hx3k.desktop" and certificate leaf' \
+            || { echo "::error::The app is not signed with the HX3K certificate."; exit 1; }
 
       - uses: actions/upload-artifact@v7
         with:

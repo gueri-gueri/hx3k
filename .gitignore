@@ -12,3 +12,7 @@ test-results/
 ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
+# The macOS signing certificate (scripts/make-mac-signing-cert.sh) never goes in the repository.
+*.p12
+*.p12.b64
+hx3k-signing.pass

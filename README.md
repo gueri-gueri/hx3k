@@ -141,8 +141,14 @@ start it again.
 The release opens with the install instructions of [`release-notes.md`](.github/release-notes.md), where
 `{{version}}` and `{{repo}}` are filled in, followed by GitHub's list of changes.
 
-The installers are not signed with a certificate. macOS asks for *System Settings → Privacy & Security → Open Anyway*
-on first launch, and Windows shows SmartScreen's *More info → Run anyway*.
+The installers are not signed with a certificate Apple or Microsoft trusts. macOS asks for *System Settings →
+Privacy & Security → Open Anyway* on first launch, and Windows shows SmartScreen's *More info → Run anyway*.
+
+The macOS app is signed with a self-signed certificate, so that the Keychain knows every version as the same app and
+does not ask for the login password after each update. Make it once with
+`scripts/make-mac-signing-cert.sh <folder outside the repository>` and add the two repository secrets it names,
+`MAC_CERT_P12` and `MAC_CERT_PASSWORD`. Keep the certificate: a new one changes the signature again. Without the
+secrets, the app is signed ad hoc, and the Keychain asks after every update.
 
 ## How it is built
 

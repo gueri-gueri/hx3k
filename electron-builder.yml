@@ -31,9 +31,13 @@ extraResources:
 
 mac:
   category: public.app-category.music
-  # There is no Developer ID certificate, so the signature is ad-hoc: without
-  # any, Apple Silicon calls a downloaded app damaged. The hardened runtime is
-  # off because, ad-hoc, it stops the app from loading Electron's own frameworks.
+  # There is no Developer ID certificate. Releases are signed with the
+  # self-signed "HX3K Code Signing" (release.yml passes it with
+  # -c.mac.identity, see scripts/make-mac-signing-cert.sh), so the Keychain
+  # knows each new version as the same app. Without it, as here by default,
+  # the signature is ad hoc: without any, Apple Silicon calls a downloaded app
+  # damaged. The hardened runtime is off: with no Team ID, as with either
+  # signature, it stops the app from loading Electron's own frameworks.
   identity: "-"
   hardenedRuntime: false
   target:
