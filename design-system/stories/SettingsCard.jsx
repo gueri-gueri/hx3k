@@ -40,7 +40,7 @@ export const Toggles = () => {
 }
 
 export const DspMemory = () => {
-  // HXtra 1.2.1's table: the room each count of NAM A2 Lite blocks leaves in the DSP's memory, and what each feature takes, in words.
+  // HXtra 1.2.1-hx3k.1's table (as 1.2.1's): the room each count of NAM A2 Lite blocks leaves in the DSP's memory, and what each feature takes, in words.
   const room = { 0: 14239, 1: 7290, 2: 2528, 3: 512 }
   const features = [
     ['Gain reduction meter', 780],

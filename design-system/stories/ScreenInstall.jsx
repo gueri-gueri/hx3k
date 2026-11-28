@@ -1,6 +1,6 @@
 import { Shell } from './_shell.jsx'
 
-// HXtra 1.2.1 as the app offers it (src/main/hxtra/releases/v1.2.1.json), with the choice the setup page starts with:
+// HXtra 1.2.1-hx3k.1 as the app offers it (src/main/hxtra/releases/v1.2.1-hx3k.1.json), with the choice the setup page starts with:
 // NAM A2 Lite on 2 blocks and every DSP feature, after a build in sample mode that was saved.
 export const InstallHxtra = () => (
   <Shell current="install" count={1} height={2920}>
@@ -27,10 +27,10 @@ export const InstallHxtra = () => (
             <span>Built from Line 6’s firmware 3.80.0 for the HX Stomp.</span>
           </div>
           <div className="setting-controls">
-            <ExternalLink href="https://github.com/wisemandenny/hxtra/releases/tag/v1.2.1">Release notes</ExternalLink>
+            <ExternalLink href="https://github.com/gueri-gueri/hxtra/releases/tag/v1.2.1-hx3k.1">Release notes</ExternalLink>
             <span className="select-wrap">
-              <select id="hxtra-version" className="select" defaultValue="1.2.1">
-                <option value="1.2.1">1.2.1</option>
+              <select id="hxtra-version" className="select" defaultValue="1.2.1-hx3k.1">
+                <option value="1.2.1-hx3k.1">1.2.1-hx3k.1</option>
               </select>
             </span>
           </div>
@@ -184,7 +184,7 @@ export const InstallHxtra = () => (
         <div className="section-head">
           <div>
             <h2>In every build</h2>
-            <p>HXtra 1.2.1 always has these.</p>
+            <p>HXtra 1.2.1-hx3k.1 always has these.</p>
           </div>
           <ExternalLink href="https://wisemandenny.github.io/hxtra/web/features.html">HXtra feature guide</ExternalLink>
         </div>
@@ -236,13 +236,13 @@ export const InstallHxtra = () => (
             <Icon name="check" />
             Verified: your HX Stomp firmware is ready.
           </span>
-          <p className="small muted">It is byte for byte the build HXtra tested, with the features you picked.</p>
+          <p className="small muted">It is byte for byte the build this release pins, with the features you picked.</p>
           <span className="mono muted selectable">MD5 1d0259405d8f809d22e32dc164143ebb</span>
         </div>
         <details className="log">
           <summary>Technical details</summary>
           <pre className="selectable">
-            {'sample step 1\nsample step 2\nsample step 3\nsample step 4\nsample step 5\nsample step 6\n\nbuilt HXtra_v1.2.1.hxf, MD5 1d0259405d8f809d22e32dc164143ebb (the tested build)\n'}
+            {'sample step 1\nsample step 2\nsample step 3\nsample step 4\nsample step 5\nsample step 6\n\nbuilt HXtra_v1.2.1-hx3k.1.hxf, MD5 1d0259405d8f809d22e32dc164143ebb (the tested build)\n'}
           </pre>
         </details>
         <p className="muted small">The first build downloads HXtra’s build tools and takes up to a minute. Later builds need no network.</p>
@@ -269,7 +269,7 @@ export const InstallHxtra = () => (
                   Show in folder
                 </button>
               </div>
-              <p className="mono muted selectable step-actions">/Users/sample/Downloads/HXtra_v1.2.1.hxf</p>
+              <p className="mono muted selectable step-actions">/Users/sample/Downloads/HXtra_v1.2.1-hx3k.1.hxf</p>
               <p className="muted small step-actions">Do not share the file: it is Line 6’s firmware with changes.</p>
             </div>
           </li>
@@ -286,9 +286,9 @@ export const InstallHxtra = () => (
               </div>
             </div>
           </li>
-          <li>Click Choose File, not the normal update, and pick HXtra_v1.2.1.hxf.</li>
+          <li>Click Choose File, not the normal update, and pick HXtra_v1.2.1-hx3k.1.hxf.</li>
           <li>Let it finish. Do not unplug or switch off the HX Stomp while it updates: it restarts on its own when done, after up to 20 minutes.</li>
-          <li>Check it worked: the boot screen says HXtra STOMP, and v1.2.1 under it.</li>
+          <li>Check it worked: the boot screen shows the HX3K logo, and v1.2.1-hx3k.1 under it.</li>
         </ol>
         <div className="card setting">
           <div className="setting-text">
