@@ -7,8 +7,10 @@ export const AllSections = () => {
   const [point, setPoint] = useState(true)
   const [theme, setTheme] = useState('dark')
   const [language, setLanguage] = useState('system')
+  const [aiProvider, setAiProvider] = useState('anthropic')
+  const [aiModel, setAiModel] = useState('')
   return (
-    <Shell current="settings" count={1} height={1420}>
+    <Shell current="settings" count={1} height={1800}>
       <div className="page page-narrow">
         <div className="page-head">
           <h1>Settings</h1>
@@ -132,6 +134,62 @@ export const AllSections = () => {
               <button type="button" className="btn btn-quiet btn-sm">Change key</button>
             </div>
           </div>
+        </section>
+
+        <section className="section">
+          <h2>AI for the rig survey</h2>
+          <div className="card">
+            <div className="setting">
+              <div className="setting-text">
+                <strong>
+                  <label htmlFor="ai-provider">Provider</label>
+                </strong>
+                <span>
+                  {
+                    {
+                      anthropic: 'Claude, with web search.',
+                      openai: 'OpenAI’s GPT models, with web search.',
+                      gemini: 'Gemini, with Google Search.',
+                      compatible:
+                        'Any server that speaks OpenAI’s Chat Completions: OpenRouter, Groq, Mistral, a local Ollama or LM Studio. No web search, except on models that search by themselves (OpenRouter’s “:online”).',
+                    }[aiProvider]
+                  }
+                </span>
+              </div>
+              <span className="select-wrap">
+                <select id="ai-provider" className="select" value={aiProvider} onChange={(e) => setAiProvider(e.target.value)}>
+                  <option value="anthropic">Anthropic (Claude)</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="compatible">OpenAI-compatible server</option>
+                </select>
+              </span>
+            </div>
+            <div className="setting">
+              <div className="setting-text">
+                <strong>API key</strong>
+                <span className="mono">…7f3a</span>
+              </div>
+              <div className="actions">
+                <button type="button" className="btn btn-quiet btn-sm">Change key</button>
+                <button type="button" className="btn btn-quiet btn-sm">Remove</button>
+              </div>
+            </div>
+            <div className="setting setting-top">
+              <div className="setting-text">
+                <strong>
+                  <label htmlFor="ai-model">Model</label>
+                </strong>
+                <span>Leave it empty for claude-opus-5-5.</span>
+              </div>
+              <div className="setting-field">
+                <input id="ai-model" className="input mono" value={aiModel} onChange={(e) => setAiModel(e.target.value)} placeholder="claude-opus-5-5" spellCheck={false} autoComplete="off" />
+              </div>
+            </div>
+          </div>
+          <p className="muted small">
+            The artist and song you ask about go to this provider with your key, and the survey is billed to your account there. The key stays on this computer, encrypted.
+          </p>
         </section>
 
         <section className="section">

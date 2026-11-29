@@ -1,16 +1,17 @@
 # Screens
 
-The app has ten screens. Each has a showcase card under Components, group Screens, built from the same classes and components as the app.
+The app has eleven screens. Each has a showcase card under Components, group Screens, built from the same classes and components as the app.
 
 | Screen | Card | Menu entry | What it is made of |
 |---|---|---|---|
 | Tone lists | `ScreenTones` | Tones | `PageHead`, `Tabs`, a grid of `ToneCard`, `Pager` |
 | One tone | `ScreenTone` | Tones (stays current) | Back, the `detail` grid, `Chip`s, `Creator`, `Rows` of models |
+| Copy a rig | `ScreenRig` | Copy a rig | `PageHead`, a card with two `Field`s, the answer: `Rows` of the chain with `Chip`s, `Notice`s, a list of sources; `Rows` of recent surveys |
 | Converted | `ScreenConverted` | Converted, with its count | `PageHead` with actions, `Notice`, `Rows` |
 | Local files | `ScreenLocalFiles` | Local files | `PageHead`, `Dropzone`, `Rows` of results, `Notice` |
 | Install HXtra | `ScreenInstall` | Install HXtra | `PageHead`, `Notice`, `SettingsCard`s (the version, what to have ready, the DSP features with their meter, the other features), a list of `Chip`s, the `Dropzone` or the firmware file's card, the build button and its `Status`, two sections of `Steps` |
 | Load on the HX Stomp | `ScreenGuide` | Load on the HX Stomp | `PageHead`, a one-row card with Install HXtra, `Steps`, `Notice`, a section of `Steps` by hand, a card of notes |
-| Settings | `ScreenSettings` | Settings | `PageHead`, six `SettingsCard`s |
+| Settings | `ScreenSettings` | Settings | `PageHead`, seven `SettingsCard`s |
 | Before sign-in | `ScreenSplash` | TONE3000 or Tones | The splash panel: two logos, copy, one primary button |
 | First run | `ScreenSetup` | Tones | The setup panel: `Steps`, `Field` |
 | TONE3000 | `ScreenTone3000` | TONE3000 | The stage that TONE3000's own pages are laid over |

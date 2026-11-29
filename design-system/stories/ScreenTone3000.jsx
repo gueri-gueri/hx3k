@@ -3,7 +3,7 @@ import { Shell } from './_shell.jsx'
 // The TONE3000 screen: the menu stays, and TONE3000's own pages (sign-in, then its catalog)
 // are laid over the stage as a native view. This is what shows while that view opens.
 export const Opening = () => (
-  <Shell current="tone3000" bare height={480}>
+  <Shell current="tone3000" bare height={640}>
     <main className="stage" aria-label="TONE3000">
       <div className="stage-wait">
         <Spinner label="Opening TONE3000…" />

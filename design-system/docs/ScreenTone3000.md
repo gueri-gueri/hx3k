@@ -8,6 +8,7 @@ A showcase of the app's own screen, not a component: there is nothing to mount. 
 
 - No top bar on this screen: TONE3000's pages show who is signed in themselves.
 - The menu's TONE3000 entry, the Browse button, stays current for the whole visit, and the menu's foot shows the F6 hint: Tab cannot cross between the app and the embedded page, so F6 does, both ways.
+- Opened from a piece of a rig (Find on TONE3000, `ScreenRig`), TONE3000's catalog is locked to that kind of gear for the visit, and the menu's foot keeps the words to type in its search under the F6 hint (`search-hint`, drawn in the `Sidebar` card).
 - Design nothing inside the stage. What appears there is TONE3000's.
 
 `Shell` in the example is the `ScreenTones` card's wrapper; it is not exported.

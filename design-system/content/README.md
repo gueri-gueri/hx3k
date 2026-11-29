@@ -8,9 +8,9 @@ Dark is the default theme; light exists.
 
 - `brand/1-foundations.md` — color, type, space, shape, sizes, layout, states and motion, with the measured contrast of every pair.
 - `brand/2-content.md` — the voice, casing, names, numbers, and how leads, empty states and errors are worded.
-- `brand/3-iconography.md` — the 17 icons, HX3K's logo, and the rules for TONE3000's logos.
+- `brand/3-iconography.md` — the 18 icons, HX3K's logo, and the rules for TONE3000's logos.
 - `brand/4-accessibility.md` — structure, keyboard, what is announced, names.
-- `brand/5-screens.md` — the ten screens, how a screen is put together, and where feedback goes.
+- `brand/5-screens.md` — the eleven screens, how a screen is put together, and where feedback goes.
 
 ## Setup
 
@@ -31,7 +31,7 @@ const { HX3KProvider, Creator, FitChip, Notice } = window.HX3K;
 ## Two kinds of card
 
 - **Bundle components** (group "general", 15): the app's real React components at `window.HX3K.*`. Mount them; never rebuild one by hand.
-- **Patterns and screens** (29): what the app builds from CSS classes alone, with no component of its own. Each card's
+- **Patterns and screens** (30): what the app builds from CSS classes alone, with no component of its own. Each card's
   README begins "A CSS pattern, not a bundle export" or "A showcase of the app's own screen": there is nothing to mount.
   Copy the markup of its examples and keep its classes.
 
@@ -43,7 +43,7 @@ const { HX3KProvider, Creator, FitChip, Notice } = window.HX3K;
 | Feedback | `EmptyState`, `Toast`, `Banner`, `Skeleton`, `Status` (and the bundle's `Notice`, `Spinner`) |
 | Forms | `Field`, `Select`, `Segmented`, `SettingsCard`, `Dropzone` (and the bundle's `Toggle`) |
 | Layout | `PageHead`, `Steps` |
-| Screens | `ScreenTones` (the shell), `ScreenTone`, `ScreenConverted` (the menu as a rail), `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000` |
+| Screens | `ScreenTones` (the shell), `ScreenTone`, `ScreenRig`, `ScreenConverted` (the menu as a rail), `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000` |
 
 ## Styling idiom: the app's classes + `--t3k-*` tokens
 
@@ -174,7 +174,7 @@ preserved verbatim from upstream. They are declared inside `components/bundle.cs
 - Feedback: `EmptyState`, `Toast`, `Banner`, `Skeleton`, `Status`
 - Forms: `Field`, `Select`, `Segmented`, `SettingsCard`, `Dropzone`
 - Layout: `PageHead`, `Steps`
-- Screens: `ScreenTones`, `ScreenTone`, `ScreenConverted`, `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000`
+- Screens: `ScreenTones`, `ScreenTone`, `ScreenRig`, `ScreenConverted`, `ScreenLocalFiles`, `ScreenInstall`, `ScreenGuide`, `ScreenSettings`, `ScreenSplash`, `ScreenSetup`, `ScreenTone3000`
 
 ---
 

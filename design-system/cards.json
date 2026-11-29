@@ -11,8 +11,8 @@
   "group": "Navigation",
   "mode": "column",
   "width": 900,
-  "subtitle": "The menu: logo, entries, count, footer",
-  "height": 629
+  "subtitle": "The menu: logo, entries, count, footer; on TONE3000",
+  "height": 1410
  },
  {
   "name": "Tabs",
@@ -48,7 +48,7 @@
   "mode": "column",
   "width": 900,
   "subtitle": "Models, converted captures, local results",
-  "height": 1420
+  "height": 1400
  },
  {
   "name": "EmptyState",
@@ -152,6 +152,16 @@
   "subtitle": "One tone and its models"
  },
  {
+  "name": "ScreenRig",
+  "group": "Screens",
+  "mode": "single",
+  "surface": false,
+  "page": true,
+  "width": 1240,
+  "height": 1420,
+  "subtitle": "The survey form, an answer, recent surveys"
+ },
+ {
   "name": "ScreenConverted",
   "group": "Screens",
   "mode": "single",
@@ -196,7 +206,7 @@
   "surface": false,
   "page": true,
   "width": 1240,
-  "height": 1420
+  "height": 1800
  },
  {
   "name": "ScreenSplash",
@@ -225,7 +235,7 @@
   "surface": false,
   "page": true,
   "width": 1240,
-  "height": 480,
+  "height": 640,
   "subtitle": "The stage TONE3000's pages are laid over"
  }
 ]

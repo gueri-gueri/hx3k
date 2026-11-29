@@ -48,7 +48,7 @@
     "FitChip": "/** 'ready': an A2 tone that converts (green dot, \"A2 Lite\"); 'no': not for the HX Stomp. */ fit: 'ready' | 'no';",
     "Hx3kLogo": "className?: string;",
     "Hx3kMark": "className?: string;",
-    "Icon": "name: 'tones' | 'wave' | 'file' | 'guide' | 'settings' | 'folder' | 'external' | 'back' | 'close' | 'check' | 'alert' | 'trash' | 'refresh' | 'upload' | 'download' | 'firmware' | 'info'; /** Extra class beside \"icon\". */ className?: string;",
+    "Icon": "name: 'tones' | 'wave' | 'file' | 'guide' | 'settings' | 'folder' | 'external' | 'back' | 'close' | 'check' | 'alert' | 'trash' | 'refresh' | 'upload' | 'download' | 'firmware' | 'info' | 'rig'; /** Extra class beside \"icon\". */ className?: string;",
     "Notice": "kind?: 'info' | 'error'; children: React.ReactNode;",
     "Spinner": "/** With a label it is a status of its own (role=status); without, it is decoration beside text that says what is happening. */ label?: string;",
     "T3KMark": "className?: string; /** When text beside it already names TONE3000 (empty alt). */ decorative?: boolean;",
