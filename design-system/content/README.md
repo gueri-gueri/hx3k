@@ -73,7 +73,7 @@ Style with the existing classes from `components/bundle.css`; color only through
 Gotchas:
 - `Spinner` is an inline span sized by width/height: put it in a flex parent (a `btn`, or a flex column).
 - `ToneImage` needs a sizing class: `tone-image` (16:10, full width) is the card one.
-- `Icon` names: tones, wave, file, firmware, guide, settings, folder, external, back, close, check, alert, trash,
+- `Icon` names: tones, rig, wave, file, firmware, guide, settings, folder, external, back, close, check, alert, trash,
   refresh, upload, download, info. Icons inherit `currentColor`.
 - Brand: the full `Tone3000Logo` before the short `T3KMark`; the mark goes in compact spots (buttons, origin markers).
 - Two widths change the layout: at 1040px and under a tone's picture stacks over its details; at 720px and under the menu is a rail of icons.
@@ -107,7 +107,7 @@ const { HX3KProvider, Creator, FitChip, Notice, Icon } = window.HX3K;
 </HX3KProvider>
 ```
 
-# HX3K (hx3k@0.1.0)
+# HX3K (hx3k@0.3.1)
 
 This design system is the published hx3k React library, bundled as a single
 browser global. All 15 components are the real upstream code.

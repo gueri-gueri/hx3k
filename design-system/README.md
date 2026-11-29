@@ -116,5 +116,5 @@ of a file that `assets.json` does not list.
 `README.md`, `tokens.json` and `tokens.css` are written by `/design-sync` too, from what it reads in the code: no
 usage notes, no type scale, no spacing. After a sync, build and publish again.
 
-The last part of `content/README.md`, from "# HX3K (hx3k@0.1.0)" down, is the sync's own text with the token and
+The last part of `content/README.md`, from "# HX3K (hx3k@…)" down, is the sync's own text with the token and
 card lists corrected. If a sync changes it (a new component, a new version), carry that change over by hand.
