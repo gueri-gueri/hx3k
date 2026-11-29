@@ -56,6 +56,17 @@ cards) is `design-system/`, built and published separately (see its README).
 - Before a publish, every file sent is read in full. `components/bundle.css` embeds the eight fonts as base64, so
   any app CSS change costs about 165k tokens of reading: start `/design-sync` in a fresh session when the app's CSS
   changed, or the publish may not fit in what is left of a long one (2026-11-28: built and graded, not published).
+  Measured on the second try (2026-11-28, a fresh session): bundle.css's first 9 lines (the `@font-face` rules with
+  the base64 fonts) are ~149k tokens on their own, `bundle.js` ~100k (the i18n strings and inline SVG logos). After
+  reading `bundle.js` and the small files, the font lines no longer fit in the same turn, and `Read` refuses them
+  whole even in a fresh turn. What worked: in a turn of their own, print the 158k characters of those 9 lines in 7
+  pages of 24,000 with `node -e` (`s.slice(a, b)`), then publish. The 8 payloads decode byte for byte to
+  `fonts/*.woff2` from `@fontsource-variable`, the same files the artifact holds under `project/fonts/`.
+- After the sync, publish `design-system/` too (its README "Publishing"): build, compare each `dist/project` file's
+  sha256 with the artifact's `_files.json`, send only those that differ plus the index (read from the artifact right
+  before, only `lastChange` changed), with `root` an ABSOLUTE path to `design-system/dist` (a relative one resolves
+  against the shell's current folder). 2026-11-28: 23 files, the Copy a rig cards among them; `npm run check` against
+  `ds-bundle/.artifact/project/components` first, with `HX3K_CHROME` set, rendered all 31 cards clean in both themes.
 
 - The provider mirrors `AppContext` by hand: a component that starts reading a new context field gets `undefined`
   from it until `hx3k-provider.tsx` adds it.
