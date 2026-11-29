@@ -50,6 +50,13 @@ cards) is `design-system/`, built and published separately (see its README).
 
 ## Re-sync risks
 
+- Sync from the main checkout, never from a worktree whose `node_modules` is a folder of symlinks: esbuild then
+  writes `../../../node_modules/...` into the path comments of `_vendor/react.js`, its bytes change, and the plan
+  re-sends the 1.2 MB React (2026-11-28). From the main checkout it matches the published one byte for byte.
+- Before a publish, every file sent is read in full. `components/bundle.css` embeds the eight fonts as base64, so
+  any app CSS change costs about 165k tokens of reading: start `/design-sync` in a fresh session when the app's CSS
+  changed, or the publish may not fit in what is left of a long one (2026-11-28: built and graded, not published).
+
 - The provider mirrors `AppContext` by hand: a component that starts reading a new context field gets `undefined`
   from it until `hx3k-provider.tsx` adds it.
 - Icon's preview, the conventions header and Icon's body in `dtsPropsFor` list the icon names by hand: update all
