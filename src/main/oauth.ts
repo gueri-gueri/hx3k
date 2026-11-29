@@ -62,7 +62,7 @@ export function openExternally({ url }: { url: string }): { action: 'deny' } {
 /**
  * The catalog is scoped to what the HX Stomp can load: NAM captures of the A2
  * architecture. (TONE3000 has no size filter here; A2 Lite is told apart on the
- * tone's own page in the app.)
+ * tone's own page in the app.) `gears` locks it further, to one kind of gear.
  */
 export function buildAuthorizeUrl(request: AuthRequest, codeChallenge: string, state: string, key = clientId()): string {
   const url = new URL(`${API_BASE}/api/v1/oauth/authorize`)
@@ -75,6 +75,8 @@ export function buildAuthorizeUrl(request: AuthRequest, codeChallenge: string, s
   p.set('state', state)
   p.set('prompt', request.prompt)
   if (request.prompt === 'load_tone' && request.toneId != null) p.set('tone_id', String(request.toneId))
+  // From a rig survey: the catalog locked to the gear asked for (an amp, a pedal).
+  if (request.prompt === 'select_tone' && request.gears?.length) p.set('gears', request.gears.join('_'))
   p.set('format', 'nam')
   p.set('architecture', '2')
   // Back, forward, refresh and close inside TONE3000's own pages.

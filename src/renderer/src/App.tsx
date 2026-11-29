@@ -10,6 +10,7 @@ import { ConvertedView } from './views/Converted'
 import { GuideView } from './views/Guide'
 import { InstallView } from './views/Install'
 import { LocalView } from './views/Local'
+import { RigView } from './views/Rig'
 import { SettingsView } from './views/Settings'
 import { Tone3000Stage } from './views/Tone3000'
 import { ToneDetail } from './views/ToneDetail'
@@ -27,6 +28,7 @@ type NavItem = { view: Exclude<View['name'], 'tone' | 'tone3000'>; icon: IconNam
 // heads the menu and stays selected for as long as the user is on its pages.
 const NAV: NavItem[] = [
   { view: 'tones', icon: 'tones', label: 'nav.tones' },
+  { view: 'rig', icon: 'rig', label: 'nav.rig' },
   { view: 'converted', icon: 'wave', label: 'nav.converted' },
   { view: 'local', icon: 'file', label: 'nav.local' },
   { view: 'install', icon: 'firmware', label: 'nav.install' },
@@ -253,7 +255,8 @@ export function App(): ReactNode {
   const shown: View = view.name === 'tone' && !state.connected ? { name: 'tones' } : view
   const current = shown.name === 'tone' ? 'tones' : shown.name
   // On TONE3000's own pages: signed in, or signing in after Continue on the splash.
-  const onTone3000 = shown.name === 'tone3000' && state.hasClientId && (state.connected || shown.start === true)
+  const stage = shown.name === 'tone3000' && state.hasClientId && (state.connected || shown.start === true) ? shown : null
+  const onTone3000 = stage !== null
 
   return (
     <Ctx.Provider value={ctx}>
@@ -293,6 +296,12 @@ export function App(): ReactNode {
                 <kbd>F6</kbd> <span>{t('tone3000.keys')}</span>
               </p>
             )}
+            {/* From a piece of a rig: what to type in TONE3000's search, after the toast is gone. */}
+            {stage?.search && (
+              <p className="keys-hint search-hint when-wide">
+                {t('rig.pasteHint')} <strong className="selectable">{stage.search}</strong>
+              </p>
+            )}
             <button type="button" className="powered" aria-label={`${t('nav.poweredBy')} TONE3000`} onClick={() => open(LINKS.tone3000)} title="tone3000.com">
               <span className="powered-label">{t('nav.poweredBy')}</span>
               <Tone3000Logo className="when-wide" />
@@ -315,12 +324,14 @@ export function App(): ReactNode {
             </header>
           )}
 
-          {onTone3000 ? (
-            <Tone3000Stage onDone={onTone3000Done} />
+          {stage ? (
+            // Locked to other gear, it is another visit: a new flow.
+            <Tone3000Stage key={stage.gears?.join('_') ?? ''} gears={stage.gears} onDone={onTone3000Done} />
           ) : (
             // Named by the screen's own title, and focusable so a new screen can take the keyboard.
             <main className="content" ref={content} tabIndex={-1} aria-labelledby={SCREEN_TITLE_ID}>
               {shown.name === 'tones' && <TonesView />}
+              {shown.name === 'rig' && <RigView id={shown.id} />}
               {shown.name === 'tone3000' && <Gate />}
               {shown.name === 'tone' && <ToneDetail id={shown.id} />}
               {shown.name === 'converted' && <ConvertedView />}

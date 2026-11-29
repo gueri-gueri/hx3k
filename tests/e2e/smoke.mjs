@@ -240,6 +240,31 @@ try {
   assert.equal(await page.title(), 'Discover · HX3K')
   await shot('trending')
 
+  // Copying a rig (sample mode makes the answer up): an amp or a drive opens the
+  // catalog locked to its gear, with the words to search for kept in the menu;
+  // closing the catalog comes back to the same rig.
+  await menu('Copy a rig').click()
+  await page.getByRole('heading', { level: 1, name: 'Copy a rig' }).waitFor()
+  assert.equal((await selected.innerText()).trim(), 'Copy a rig')
+  assert.equal(await page.getByRole('button', { name: 'Look up the rig' }).isDisabled(), true, 'no survey without an artist')
+  await page.getByLabel('Artist', { exact: true }).fill('Sample artist')
+  await page.getByLabel('Song or record', { exact: true }).fill('Sample song')
+  await page.getByRole('button', { name: 'Look up the rig' }).click()
+  await page.getByRole('heading', { level: 2, name: 'Sample artist — Sample song' }).waitFor()
+  await page.waitForFunction(() => document.activeElement?.id === 'rig-result-title')
+  assert.equal(await page.locator('.rig-chain > .row').count(), 4)
+  assert.equal(await page.getByRole('button', { name: 'Find on TONE3000' }).count(), 2, 'only the amp and the drive are looked for')
+  await page.getByRole('heading', { level: 2, name: 'Recent surveys' }).waitFor()
+  await shot('rig')
+  await page.locator('.rig-chain .row', { hasText: 'Sample 100 W head' }).getByRole('button', { name: 'Find on TONE3000' }).click()
+  await onTone3000.waitFor()
+  await catalogOpen()
+  await page.locator('.search-hint', { hasText: 'Sample 100' }).waitFor()
+  await follow('close')
+  await catalogClosed()
+  await page.getByRole('heading', { level: 2, name: 'Sample artist — Sample song' }).waitFor()
+  assert.equal((await selected.innerText()).trim(), 'Copy a rig')
+
   // Going to TONE3000 from the menu selects it; leaving closes the visit for good.
   await menu('TONE3000').click()
   await onTone3000.waitFor()
@@ -360,7 +385,7 @@ try {
     [480, 320],
   ]) {
     await page.setViewportSize({ width, height })
-    for (const name of ['Tones', 'Convertidos', 'Configurações']) {
+    for (const name of ['Tones', 'Copiar uma rig', 'Convertidos', 'Configurações']) {
       await page.getByRole('button', { name, exact: true }).click()
       await page.waitForTimeout(150)
       const fit = await page.evaluate(() => {

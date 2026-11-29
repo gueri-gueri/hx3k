@@ -40,6 +40,14 @@ describe('the authorize request', () => {
     expect(p.has('preview')).toBe(false)
   })
 
+  it('locks the catalog to the gear of a piece of a rig', () => {
+    const p = new URL(buildAuthorizeUrl({ prompt: 'select_tone', gears: ['amp', 'amp-cab'] }, 'c', 's', 't3k_pub_testkey123')).searchParams
+    expect(p.get('gears')).toBe('amp_amp-cab')
+    expect(p.get('format')).toBe('nam')
+    // The Load Tone flow has no catalog to lock.
+    expect(new URL(buildAuthorizeUrl({ prompt: 'load_tone', toneId: 1, gears: ['pedal'] }, 'c', 's', 't3k_pub_testkey123')).searchParams.has('gears')).toBe(false)
+  })
+
   it('makes a fresh verifier, its SHA-256 challenge and a state each time', () => {
     const a = pkce()
     const b = pkce()

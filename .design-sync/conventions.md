@@ -37,7 +37,7 @@ Gotchas:
 - `Spinner` is an inline span sized by width/height: put it in a flex parent (a `btn`, or a flex column).
 - `ToneImage` needs a sizing class: `tone-image` (16:10, full width) is the card one.
 - `Icon` names: tones, wave, file, guide, settings, folder, external, back, close, check, alert, trash,
-  refresh, upload, download, firmware, info. Icons inherit `currentColor`.
+  refresh, upload, download, firmware, info, rig. Icons inherit `currentColor`.
 - Brand: the full `Tone3000Logo` before the short `T3KMark`; the mark goes in compact spots (buttons, origin markers).
 
 ## Where the truth lives

@@ -48,6 +48,21 @@ export function errorText(err: unknown, t: T): string {
     if (err.code === 'not_convertible') return convertErrorText(err.message, t)
     if (err.code === 'invalid' && /secret key/i.test(err.message)) return t('err.secretKey')
     if (err.code === 'invalid' && /t3k_pub_/.test(err.message)) return t('err.badKey')
+    if (err.code === 'invalid') {
+      const known: [RegExp, Key][] = [
+        [/https address/, 'err.aiUrl'],
+        [/server address/, 'err.aiUrlBad'],
+        [/model name/, 'err.aiModelName'],
+        [/Admin API key/, 'err.aiAdminKey'],
+        [/not an API key/, 'err.aiKeyFormat'],
+        [/Name an artist/, 'err.rigArtist'],
+        [/already running/, 'err.rigRunning'],
+      ]
+      const found = known.find(([re]) => re.test(err.message))
+      if (found) return t(found[1])
+    }
+    // The provider's own words go with it: they say what to fix (a model's name, the credit left).
+    if (err.code === 'ai_failed' || err.code === 'ai_quota' || err.code === 'ai_model') return `${t(`err.${err.code}`)} ${err.message}`
     // What the unit or the USB layer said goes with it: it tells which step failed.
     if (err.code === 'device_failed') return `${t('err.device_failed')} ${err.message}`
     return t(`err.${err.code}` as Key)

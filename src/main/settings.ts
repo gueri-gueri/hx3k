@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { join } from 'node:path'
-import type { Language, Settings, Theme } from '@shared/types'
+import { AI_PROVIDERS, isAiProvider } from '@shared/ai'
+import type { AiProvider, Language, Settings, Theme } from '@shared/types'
 import { APP_NAME, BUILD_CLIENT_ID, isPublishableKey } from './config'
 import { AppError } from './errors'
 import { readJson, writeJson } from './jsonFile'
@@ -20,6 +21,56 @@ function defaults(): Settings {
     includeLoudness: true,
     sendAfterConvert: false,
     pointBlock: true,
+    aiProvider: 'anthropic',
+    aiModels: { anthropic: '', openai: '', gemini: '', compatible: '' },
+    aiBaseUrl: '',
+  }
+}
+
+/** A model's name as providers write them: "claude-opus-5-5", "openai/gpt-oss-120b:online", "llama3.1:8b". */
+export function isModelName(name: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$/.test(name)
+}
+
+/**
+ * The address of an OpenAI-compatible server, as its requests are built on it:
+ * no trailing slash, and without "/chat/completions" if it was pasted with it.
+ * https only, so the key never travels in the clear; http only for this
+ * computer (Ollama, LM Studio).
+ */
+export function normalizeBaseUrl(input: string): string {
+  const s = input.trim()
+  if (!s) return ''
+  let url: URL
+  try {
+    url = new URL(s)
+  } catch {
+    throw new AppError('invalid', 'Not a server address.')
+  }
+  const host = url.hostname
+  const local = host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]'
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) {
+    throw new AppError('invalid', 'Use an https address (http only for a server on this computer).')
+  }
+  if (url.username || url.password || url.search || url.hash) throw new AppError('invalid', 'Not a server address.')
+  return `${url.origin}${url.pathname}`.replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '')
+}
+
+function savedModels(saved: unknown, base: Record<AiProvider, string>): Record<AiProvider, string> {
+  const out = { ...base }
+  if (!saved || typeof saved !== 'object') return out
+  for (const p of AI_PROVIDERS) {
+    const m = (saved as Record<string, unknown>)[p]
+    if (typeof m === 'string' && (m === '' || isModelName(m))) out[p] = m
+  }
+  return out
+}
+
+function savedBaseUrl(saved: unknown): string {
+  try {
+    return typeof saved === 'string' ? normalizeBaseUrl(saved) : ''
+  } catch {
+    return ''
   }
 }
 
@@ -38,6 +89,9 @@ export function getSettings(): Settings {
       includeLoudness: typeof saved.includeLoudness === 'boolean' ? saved.includeLoudness : base.includeLoudness,
       sendAfterConvert: typeof saved.sendAfterConvert === 'boolean' ? saved.sendAfterConvert : base.sendAfterConvert,
       pointBlock: typeof saved.pointBlock === 'boolean' ? saved.pointBlock : base.pointBlock,
+      aiProvider: isAiProvider(saved.aiProvider) ? saved.aiProvider : base.aiProvider,
+      aiModels: savedModels(saved.aiModels, base.aiModels),
+      aiBaseUrl: savedBaseUrl(saved.aiBaseUrl),
     }
   }
   return cached
@@ -77,6 +131,22 @@ export function updateSettings(patch: Partial<Settings>): Settings {
   if (patch.includeLoudness !== undefined) next.includeLoudness = Boolean(patch.includeLoudness)
   if (patch.sendAfterConvert !== undefined) next.sendAfterConvert = Boolean(patch.sendAfterConvert)
   if (patch.pointBlock !== undefined) next.pointBlock = Boolean(patch.pointBlock)
+  if (patch.aiProvider !== undefined) {
+    if (!isAiProvider(patch.aiProvider)) throw new AppError('invalid', 'Unknown AI provider.')
+    next.aiProvider = patch.aiProvider
+  }
+  if (patch.aiModels !== undefined) {
+    const models = { ...next.aiModels }
+    for (const p of AI_PROVIDERS) {
+      const m = (patch.aiModels as Partial<Record<AiProvider, unknown>>)?.[p]
+      if (m === undefined) continue
+      const name = String(m).trim()
+      if (name !== '' && !isModelName(name)) throw new AppError('invalid', 'Not a model name.')
+      models[p] = name
+    }
+    next.aiModels = models
+  }
+  if (patch.aiBaseUrl !== undefined) next.aiBaseUrl = normalizeBaseUrl(String(patch.aiBaseUrl))
   cached = next
   writeJson(file(), next)
   return next

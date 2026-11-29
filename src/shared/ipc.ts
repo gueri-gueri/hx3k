@@ -1,4 +1,5 @@
 import type {
+  AiProvider,
   AppState,
   AuthRequest,
   AuthResult,
@@ -10,6 +11,8 @@ import type {
   HxtraState,
   Model,
   Result,
+  Rig,
+  RigQuery,
   SendOutcome,
   Settings,
   Tone,
@@ -49,6 +52,12 @@ export const IPC = {
   reveal: 'shell:reveal',
   openOutputDir: 'shell:open-output-dir',
   openExternal: 'shell:open-external',
+  aiSetKey: 'ai:set-key',
+  aiClearKey: 'ai:clear-key',
+  rigSurvey: 'rig:survey',
+  rigCancel: 'rig:cancel',
+  rigs: 'rig:list',
+  rigRemove: 'rig:remove',
 } as const
 
 /** `window.hx`: everything the renderer can ask of the main process. */
@@ -108,4 +117,15 @@ export interface Bridge {
   openOutputDir(): Promise<Result<null>>
   /** Opens an https link in the system browser. */
   openExternal(url: string): Promise<Result<null>>
+
+  /** Keeps the user's key for an AI provider, encrypted. The key never comes back to the page. */
+  aiSetKey(provider: AiProvider, key: string): Promise<Result<AppState>>
+  aiClearKey(provider: AiProvider): Promise<Result<AppState>>
+  /** Asks the AI provider in Settings for an artist's rig, and keeps the answer. */
+  rigSurvey(query: RigQuery): Promise<Result<Rig>>
+  /** Stops the survey under way: it ends with a `canceled` error. */
+  rigCancel(): Promise<Result<null>>
+  /** The last surveys, newest first. */
+  rigs(): Promise<Result<Rig[]>>
+  rigRemove(id: string): Promise<Result<Rig[]>>
 }

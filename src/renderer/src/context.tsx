@@ -1,5 +1,5 @@
 import { type RefObject, createContext, useContext, useEffect } from 'react'
-import type { AppState, ConversionRecord, ToneListKind, TonePage } from '@shared/types'
+import type { AppState, ConversionRecord, Gear, ToneListKind, TonePage } from '@shared/types'
 import type { Lang, T } from './i18n'
 
 export type View =
@@ -8,8 +8,12 @@ export type View =
   /**
    * TONE3000's own pages, inside the app. `start`: the user already said
    * Continue on the splash, so a visit before sign-in goes straight to sign-in.
+   * `gears` locks the catalog to that gear, and `search` is what to type in its
+   * search: both come from a piece of a rig.
    */
-  | { name: 'tone3000'; start?: boolean }
+  | { name: 'tone3000'; start?: boolean; gears?: Gear[]; search?: string }
+  /** Copying a rig; `id`, the survey shown. */
+  | { name: 'rig'; id?: string }
   | { name: 'converted' }
   | { name: 'local' }
   | { name: 'guide' }

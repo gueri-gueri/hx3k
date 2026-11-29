@@ -69,6 +69,13 @@ export type ToneListKind = 'favorited' | 'downloaded' | 'created' | 'trending' |
 export type Language = 'system' | 'en' | 'pt-BR'
 export type Theme = 'dark' | 'light' | 'system'
 
+/**
+ * Who answers the rig survey, with the user's own key: three providers that
+ * search the web themselves, and any server that speaks OpenAI's Chat
+ * Completions (OpenRouter, Groq, Mistral, a local Ollama or LM Studio…).
+ */
+export type AiProvider = 'anthropic' | 'openai' | 'gemini' | 'compatible'
+
 export interface Settings {
   /** TONE3000 publishable key (t3k_pub_…), the OAuth client_id. "" until set. */
   clientId: string
@@ -84,6 +91,12 @@ export interface Settings {
   sendAfterConvert: boolean
   /** After a capture is sent, point the NAM A2 Lite block of the preset on the unit at its slot. On unless turned off. */
   pointBlock: boolean
+  /** Who answers the rig survey. Its key is kept apart, encrypted (src/main/ai/keyStore.ts). */
+  aiProvider: AiProvider
+  /** The model asked of each provider; "" is the provider's own default. */
+  aiModels: Record<AiProvider, string>
+  /** The address of the OpenAI-compatible server, e.g. https://openrouter.ai/api/v1. "" until set. */
+  aiBaseUrl: string
 }
 
 /** What the converter says about a capture (vendor/hxtra/nam2ir-core.js `info`). */
@@ -164,6 +177,75 @@ export interface AppState {
   user: User | null
   /** Development only: TONE3000 is faked with sample data (HX3K_MOCK=1). */
   mock: boolean
+  /** The AI keys, never their values: the last characters of each one set, null for none. */
+  aiKeys: Record<AiProvider, string | null>
+  /** The keys outlive the app: this system has a keystore to encrypt them with. */
+  aiKeysKept: boolean
+}
+
+// ─── Copying a rig ──────────────────────────────────────────────────────────
+
+/** What a piece of gear does in the chain. Only an amp or a drive is looked for on TONE3000. */
+export type RigRole =
+  | 'guitar'
+  | 'drive'
+  | 'amp'
+  | 'cab'
+  | 'modulation'
+  | 'delay'
+  | 'reverb'
+  | 'wah'
+  | 'compressor'
+  | 'eq'
+  | 'other'
+
+export interface RigQuery {
+  artist: string
+  /** A song or a record; "" for the artist's best-known tone. */
+  song: string
+  /** The language the answer's prose is written in. */
+  lang: 'en' | 'pt-BR'
+}
+
+export interface RigItem {
+  role: RigRole
+  /** Make and model, as the maker writes it: "Hiwatt DR103". */
+  name: string
+  /** A source ties it to this recording, or it is only likely. */
+  certainty: 'documented' | 'likely'
+  /** What it does in this tone. */
+  notes: string
+  settings: string | null
+  /** The words to search TONE3000 with for a capture of it. Only for an amp or a drive. */
+  search: string | null
+  /** The HX Stomp's own model of it, or the closest one. */
+  helix: string | null
+}
+
+export interface RigSource {
+  title: string
+  /** Always https. */
+  url: string
+}
+
+/** A rig survey's answer, as kept in the history. */
+export interface Rig {
+  id: string
+  createdAt: string
+  /** What the user asked. */
+  query: { artist: string; song: string }
+  artist: string
+  song: string | null
+  /** The record, year or tour the answer is about. */
+  context: string | null
+  summary: string
+  /** In the order of the signal chain. */
+  items: RigItem[]
+  sources: RigSource[]
+  /** The provider searched the web for it; false: from the model's own knowledge. */
+  searched: boolean
+  /** Who answered: "Anthropic (Claude) · claude-opus-5-5". */
+  by: string
 }
 
 // ─── HXtra, the firmware ────────────────────────────────────────────────────
@@ -263,6 +345,8 @@ export interface AuthRequest {
   /** select_tone opens the TONE3000 catalog; load_tone checks access to one tone. */
   prompt: 'select_tone' | 'load_tone'
   toneId?: number
+  /** select_tone only: locks the catalog to these gear types (an amp, a pedal…). */
+  gears?: Gear[]
 }
 
 /** Where the renderer wants the embedded TONE3000 view, in window coordinates. */
@@ -308,6 +392,24 @@ export type ErrorCode =
   | 'canceled'
   /** Line 6 Updater is not on this computer. */
   | 'updater_missing'
+  /** No AI provider is ready: no key, or no server address and model. */
+  | 'no_ai'
+  /** The AI provider refused the key. */
+  | 'ai_key'
+  /** The AI provider's quota or rate limit ran out. */
+  | 'ai_quota'
+  /** The AI provider has no such model. */
+  | 'ai_model'
+  /** The AI provider could not be reached. */
+  | 'ai_network'
+  /** The AI provider took too long. */
+  | 'ai_timeout'
+  /** The model declined to answer. */
+  | 'ai_refused'
+  /** The answer was not the rig asked for. */
+  | 'ai_unreadable'
+  /** The AI provider failed; the message says how. */
+  | 'ai_failed'
   | 'unknown'
 
 export type Result<T> = { ok: true; data: T } | { ok: false; code: ErrorCode; message: string }

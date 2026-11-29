@@ -2,7 +2,7 @@
 
 ## Icons
 
-Seventeen stroke icons, drawn for this app, all in the `Icon` component. Never draw another icon in a design that uses this system: pick from these, or use a word.
+Eighteen stroke icons, drawn for this app, all in the `Icon` component. Never draw another icon in a design that uses this system: pick from these, or use a word.
 
 - Drawn on a 24 grid: no fill, a 1.8 stroke, round caps and joins.
 - They take `currentColor`, so an icon is the color of the text beside it, or of its status.
@@ -12,6 +12,7 @@ Seventeen stroke icons, drawn for this app, all in the `Icon` component. Never d
 | Name | Where it is used |
 |---|---|
 | `tones` | The Tones menu entry |
+| `rig` | The Copy a rig menu entry (a stompbox) |
 | `wave` | The Converted menu entry; the stand-in for a missing picture |
 | `file` | The Local files menu entry |
 | `firmware` | The Install HXtra menu entry, the guide's button to it, Line 6's firmware file, building it |

@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react'
-import type { AuthResult, ViewBounds } from '@shared/types'
+import type { AuthResult, Gear, ViewBounds } from '@shared/types'
 import { call, hx } from '../api'
 import { Spinner } from '../components/ui'
 import { useApp, useScreenTitle } from '../context'
@@ -14,8 +14,11 @@ import { useApp, useScreenTitle } from '../context'
  * Keyboard: Tab cannot cross between the app's page and the embedded one, so
  * the crossing is made here. Tab past the menu (or F6) goes into TONE3000's
  * page; F6 there comes back to the menu (src/main/oauth.ts).
+ *
+ * `gears` locks the catalog to that gear for this visit; a visit with other
+ * gears is another flow (the stage is keyed by them).
  */
-export function Tone3000Stage({ onDone }: { onDone(result: AuthResult): void }): ReactNode {
+export function Tone3000Stage({ onDone, gears }: { onDone(result: AuthResult): void; gears?: Gear[] }): ReactNode {
   const { t, state, fail } = useApp()
   const stage = useRef<HTMLElement>(null)
   useScreenTitle('TONE3000')
@@ -41,7 +44,7 @@ export function Tone3000Stage({ onDone }: { onDone(result: AuthResult): void }):
       if (shown && id === flowId) done.current(result)
     })
 
-    call(hx.beginAuth({ prompt: 'select_tone' }, bounds(), flowId)).catch((err: unknown) => {
+    call(hx.beginAuth({ prompt: 'select_tone', gears }, bounds(), flowId)).catch((err: unknown) => {
       if (!shown) return
       failed.current(err)
       done.current({ status: 'canceled' })

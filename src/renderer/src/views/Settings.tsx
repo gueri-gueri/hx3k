@@ -1,11 +1,12 @@
-import { type ReactNode, useState } from 'react'
-import type { Language, Settings, Theme } from '@shared/types'
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { AI_INFO, AI_PROVIDERS } from '@shared/ai'
+import type { AiProvider, Language, Settings, Theme } from '@shared/types'
 import { LINKS, call, hx } from '../api'
 import { Tone3000Logo } from '../components/Brand'
 import { Icon } from '../components/Icon'
 import { Avatar, ExternalLink, Toggle } from '../components/ui'
 import { SCREEN_TITLE_ID, useApp, useScreenTitle } from '../context'
-import type { Key } from '../i18n'
+import { type Key, errorText } from '../i18n'
 import { KeyForm } from './Tones'
 
 const THEMES: Theme[] = ['dark', 'light', 'system']
@@ -204,6 +205,8 @@ export function SettingsView(): ReactNode {
         </div>
       </section>
 
+      <AiSettings />
+
       <section className="section">
         <h2>{t('settings.about')}</h2>
         <div className="card about">
@@ -222,6 +225,250 @@ export function SettingsView(): ReactNode {
           <small>{t('settings.about.marks')}</small>
         </div>
       </section>
+    </div>
+  )
+}
+
+// ─── The AI that surveys rigs ───────────────────────────────────────────────
+
+/** The provider, the user's key for it (never shown back), the model and, for a compatible server, its address. */
+function AiSettings(): ReactNode {
+  const { t, state, applyState, fail, notify } = useApp()
+  const { aiProvider: provider, aiModels, aiBaseUrl } = state.settings
+  const info = AI_INFO[provider]
+  const hint = state.aiKeys[provider]
+  const [editingKey, setEditingKey] = useState(false)
+
+  /** Saves a change; the error to show beside the field, or null. */
+  const save = async (patch: Partial<Settings>): Promise<string | null> => {
+    try {
+      applyState(await call(hx.updateSettings(patch)))
+      return null
+    } catch (err) {
+      return errorText(err, t)
+    }
+  }
+
+  const removeKey = async (): Promise<void> => {
+    try {
+      applyState(await call(hx.aiClearKey(provider)))
+      notify('ok', t('settings.ai.key.removed'))
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  const showForm = editingKey || !hint
+
+  return (
+    <section className="section">
+      <h2>{t('settings.ai')}</h2>
+      <div className="card">
+        <div className="setting">
+          <div className="setting-text">
+            <strong>
+              <label htmlFor="ai-provider">{t('settings.ai.provider')}</label>
+            </strong>
+            <span>{t(`settings.ai.provider.${provider}.help` as Key)}</span>
+          </div>
+          <span className="select-wrap">
+            <select
+              id="ai-provider"
+              className="select"
+              value={provider}
+              onChange={(e) => {
+                setEditingKey(false)
+                void save({ aiProvider: e.target.value as AiProvider }).then((error) => error && notify('error', error))
+              }}
+            >
+              {AI_PROVIDERS.map((p) => (
+                <option key={p} value={p}>
+                  {p === 'compatible' ? t('settings.ai.compatible') : AI_INFO[p].name}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
+
+        {provider === 'compatible' && (
+          <TextSetting
+            key="ai-base-url"
+            id="ai-base-url"
+            label={t('settings.ai.baseUrl')}
+            help={t('settings.ai.baseUrl.help')}
+            value={aiBaseUrl}
+            placeholder="https://openrouter.ai/api/v1"
+            onSave={(v) => save({ aiBaseUrl: v })}
+          />
+        )}
+
+        <div className={showForm ? 'setting setting-top' : 'setting'}>
+          {showForm ? (
+            <AiKeyForm key={provider} provider={provider} onDone={() => setEditingKey(false)} canCancel={hint !== null} />
+          ) : (
+            <>
+              <div className="setting-text">
+                <strong>{t('settings.ai.key')}</strong>
+                <span className="mono">{hint}</span>
+              </div>
+              <div className="actions">
+                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEditingKey(true)}>
+                  {t('settings.key.change')}
+                </button>
+                <button type="button" className="btn btn-quiet btn-sm" onClick={() => void removeKey()}>
+                  {t('settings.ai.key.remove')}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        <TextSetting
+          // Each provider has its own model: switching shows the other one.
+          key={`ai-model:${provider}`}
+          id="ai-model"
+          label={t('settings.ai.model')}
+          help={info.defaultModel ? t('settings.ai.model.help', { model: info.defaultModel }) : t('settings.ai.model.helpCompatible')}
+          value={aiModels[provider]}
+          placeholder={info.defaultModel || 'openai/gpt-oss-120b:online'}
+          mono
+          onSave={(v) => save({ aiModels: { ...aiModels, [provider]: v } })}
+        />
+      </div>
+      <p className="muted small">
+        {t('settings.ai.privacy')} {!state.aiKeysKept && t('settings.ai.notKept')}
+      </p>
+    </section>
+  )
+}
+
+function AiKeyForm({ provider, onDone, canCancel }: { provider: AiProvider; onDone(): void; canCancel: boolean }): ReactNode {
+  const { t, applyState, notify } = useApp()
+  const info = AI_INFO[provider]
+  const [key, setKey] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e: FormEvent): Promise<void> => {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      applyState(await call(hx.aiSetKey(provider, key.trim())))
+      setKey('')
+      notify('ok', t('settings.ai.key.saved'))
+      onDone()
+    } catch (err) {
+      setError(errorText(err, t))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="setting-form" onSubmit={(e) => void submit(e)}>
+      <div className="field">
+        <label htmlFor="ai-key">{provider === 'compatible' ? t('settings.ai.key.optional') : t('settings.ai.key')}</label>
+        <div className="input-row">
+          <input
+            id="ai-key"
+            type="password"
+            className="input mono"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            placeholder={info.keyHint}
+            spellCheck={false}
+            autoComplete="off"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'ai-key-error' : undefined}
+          />
+          <button type="submit" className="btn btn-outline" disabled={busy || key.trim() === ''}>
+            {t('settings.ai.key.save')}
+          </button>
+          {canCancel && (
+            <button type="button" className="btn btn-quiet" onClick={onDone}>
+              {t('common.cancel')}
+            </button>
+          )}
+        </div>
+        {error && (
+          <p id="ai-key-error" className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      {info.keysUrl && (
+        <span className="small">
+          <ExternalLink href={info.keysUrl}>{t('settings.ai.key.get', { name: info.name })}</ExternalLink>
+        </span>
+      )}
+    </form>
+  )
+}
+
+/** A text setting saved when the field is left or Enter is pressed. */
+function TextSetting({
+  id,
+  label,
+  help,
+  value,
+  placeholder,
+  mono,
+  onSave,
+}: {
+  id: string
+  label: string
+  help: string
+  value: string
+  placeholder: string
+  mono?: boolean
+  onSave(value: string): Promise<string | null>
+}): ReactNode {
+  const [text, setText] = useState(value)
+  const [error, setError] = useState('')
+  // Saved, the value may come back tidied (a trailing slash dropped): the field shows it so.
+  useEffect(() => setText(value), [value])
+
+  const commit = async (): Promise<void> => {
+    if (text.trim() === value) {
+      setError('')
+      return
+    }
+    setError((await onSave(text.trim())) ?? '')
+  }
+
+  return (
+    <div className="setting setting-top">
+      <div className="setting-text">
+        <strong>
+          <label htmlFor={id}>{label}</label>
+        </strong>
+        <span>{help}</span>
+      </div>
+      <div className="setting-field">
+        <input
+          id={id}
+          className={mono ? 'input mono' : 'input'}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onBlur={() => void commit()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return
+            e.preventDefault()
+            void commit()
+          }}
+          placeholder={placeholder}
+          spellCheck={false}
+          autoComplete="off"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        {error && (
+          <p id={`${id}-error`} className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   )
 }

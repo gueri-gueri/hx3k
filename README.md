@@ -14,6 +14,11 @@ app, and it comes back ready for the HX Stomp.
 - **TONE3000**: a sidebar item that opens the TONE3000 catalog inside the app (the *Select* flow), already filtered
   to NAM A2. The item stays selected while you browse it.
 - **Your tones**: favorites, downloaded and created, plus trending and recent.
+- **Copy a rig**: name an artist and a song, and an AI you pick, with your own key, looks up the gear on the
+  recording: the guitar, the pedals in the order of the chain, the amp, the cab and the effects, each marked documented
+  or likely, with the pages it rests on. Each amp and drive opens the TONE3000 catalog locked to that kind of gear, with
+  its name copied to paste in TONE3000's search; the rest of the chain is named as the HX Stomp's own models. See
+  [Copying a rig](#copying-a-rig).
 - **Convert**: downloads the model you chose and writes `<name> NAM.wav` to the output folder.
 - **Local files**: converts `.nam` files you already have, with no account and no network.
 - **Send to the HX Stomp**: puts a converted capture in a free User IR slot of the HX Stomp connected by USB and tells
@@ -74,6 +79,31 @@ manifest is written from that clone and file:
 node scripts/hxtra-release.mjs path/to/hxtra v1.2.1-hx3k.1 path/to/m4cache.json > src/main/hxtra/releases/v1.2.1-hx3k.1.json
 ```
 
+### Copying a rig
+
+The survey is asked of the provider picked in Settings, with the user's own key:
+
+| Provider | Default model | Web search |
+|---|---|---|
+| Anthropic | `claude-opus-5-5` | The `web_search` server tool, through the Messages API |
+| OpenAI | `gpt-6.2-sol` | The `web_search` tool, through the Responses API (`store: false`) |
+| Google Gemini | `gemini-4-hydrogen` | Google Search, through the Interactions API (`store: false`) |
+| OpenAI-compatible (OpenRouter, Groq, Mistral, Ollama, LM Studio…) | none: Settings names it | Only models that search by themselves, such as OpenRouter's `:online` |
+
+Settings can name another model for each. Every provider gets the same instructions and answers with one JSON object,
+which [`src/shared/rig.ts`](src/shared/rig.ts) finds in the text and checks field by field: structured-output modes
+differ between providers, and Claude's cannot be combined with the citations of a web search. A rig answered without
+a web search says so on screen, and keeps no address the model named.
+
+The app only names the gear. It does not search TONE3000 for it: the API terms give an independent app the OAuth
+flows and the bounded lists, not the search endpoint. So **Find on TONE3000** opens the Select flow with `gears`
+locked to the piece's kind (`amp_amp-cab` for an amp, `pedal` for a drive), copies the words to search for, and keeps
+them under the menu while the catalog is open.
+
+The keys are encrypted with `safeStorage`, like the TONE3000 session, and only their last four characters reach the
+interface. A key goes only to its provider's address, or to the one typed for a compatible server (https, or http on
+this computer only), and redirects are refused. The last 20 surveys are kept in the app's data folder.
+
 ## Running
 
 Requires Node.js 22 or newer.
@@ -108,8 +138,8 @@ Never use the secret key (`t3k_cs_…`) in this project.
 HX3K_MOCK=1 npm run dev
 ```
 
-It swaps TONE3000 for made-up tones and a sample catalog in the same embedded area, so you can work on the interface
-with no key and no network. It only works outside the packaged app.
+It swaps TONE3000 for made-up tones and a sample catalog in the same embedded area, and the rig survey for a made-up
+answer, so you can work on the interface with no key and no network. It only works outside the packaged app.
 
 ## Tests and build
 
@@ -164,6 +194,8 @@ secrets, the app is signed ad hoc, and the Keychain asks after every update.
 | `src/main/hxtra/` | Installs HXtra: the release's manifest, its build tools (downloaded and checked), Line 6's firmware file (checked by MD5), the build in Pyodide, and the hand-off to Line 6 Updater |
 | `src/shared/hxtra.ts` | What a build of HXtra takes: the DSP memory its features share, as the setup page counts it |
 | `src/main/tokenStore.ts` | Tokens encrypted with `safeStorage` (Keychain, DPAPI, libsecret) |
+| `src/main/rig.ts`, `src/shared/rig.ts` | Copying a rig: the survey, its instructions, reading the answer, the history |
+| `src/main/ai/` | The AI providers (one request shape each, through Electron's `net`) and their keys, encrypted |
 | `src/preload/index.ts` | The `window.hx` bridge; the interface has no Node and no network |
 | `src/renderer/src/styles/tokens.css` | TONE3000's `--t3k-*` tokens |
 | `src/renderer/src/i18n/` | Texts in English and Portuguese |

@@ -5,6 +5,7 @@ const { Avatar, BrowseButton, Hx3kLogo, Hx3kMark, Icon, T3KMark, Tone3000Logo } 
 
 const NAV = [
   { view: 'tones', icon: 'tones', label: 'Tones' },
+  { view: 'rig', icon: 'rig', label: 'Copy a rig' },
   { view: 'converted', icon: 'wave', label: 'Converted' },
   { view: 'local', icon: 'file', label: 'Local files' },
   { view: 'install', icon: 'firmware', label: 'Install HXtra' },

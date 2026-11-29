@@ -2,22 +2,27 @@ import { BrowserWindow, app, dialog, ipcMain, nativeTheme, net, protocol, shell 
 import { mkdir } from 'node:fs/promises'
 import { join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { isAiProvider } from '@shared/ai'
 import { modelFit } from '@shared/compat'
 import { IPC } from '@shared/ipc'
 import { modelBaseName, stripNamExtension } from '@shared/names'
 import type {
+  AiProvider,
   AppState,
   AuthRequest,
   ConversionRecord,
+  Gear,
   LocalNam,
   LocalOutcome,
   Model,
   Settings,
   Tone,
   ToneListKind,
+  RigQuery,
   ToneRef,
   ViewBounds,
 } from '@shared/types'
+import { aiKeyStore } from './ai/keyStore'
 import { APP_NAME, BUILD_CLIENT_ID, MOCK } from './config'
 import { convertNam } from './convert'
 import { sendToDevice } from './device'
@@ -25,6 +30,7 @@ import { AppError, toResult } from './errors'
 import { buildHxtra, cancelBuild, hxtraState, openUpdater, rememberChoice, revealBuilt, saveBuilt, setStock } from './hxtra/install'
 import { findConversion, listConversions, removeConversion, saveConversion } from './library'
 import { abandonAuth, beginAuth, cancelAuth, focusAuth, openExternally, setAuthBounds } from './oauth'
+import { cancelRig, listRigs, removeRig, surveyRig } from './rig'
 import { currentUser, isConnected, loadUser, signOut } from './session'
 import { clientId, getSettings, updateSettings } from './settings'
 import { backend } from './t3k'
@@ -146,7 +152,33 @@ async function appState(): Promise<AppState> {
     connected: isConnected(),
     user: currentUser(),
     mock: MOCK,
+    aiKeys: aiKeyStore.hints(),
+    aiKeysKept: aiKeyStore.kept(),
   }
+}
+
+const GEARS: Gear[] = ['amp', 'amp-cab', 'pedal', 'outboard', 'cab', 'space', 'experimental']
+
+/** The gear types a catalog visit is locked to, those the API knows; none when not asked. */
+function gears(value: unknown): Gear[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const known = [...new Set(value.filter((g): g is Gear => GEARS.includes(g as Gear)))]
+  return known.length ? known : undefined
+}
+
+function aiProvider(value: unknown): AiProvider {
+  if (!isAiProvider(value)) throw new AppError('invalid', 'Unknown AI provider.')
+  return value
+}
+
+/** A key as providers issue them: one word of printable characters. Never a key for an organization's admin. */
+function aiKey(provider: AiProvider, value: unknown): string {
+  const key = typeof value === 'string' ? value.trim() : ''
+  if (!/^[\x21-\x7e]{8,512}$/.test(key)) throw new AppError('invalid', 'That is not an API key.')
+  if (provider === 'anthropic' && key.startsWith('sk-ant-admin')) {
+    throw new AppError('invalid', 'That is an Admin API key. Use an ordinary API key.')
+  }
+  return key
 }
 
 const LIST_KINDS: ToneListKind[] = ['favorited', 'downloaded', 'created', 'trending', 'latest']
@@ -256,8 +288,8 @@ function handle<A extends unknown[], T>(channel: string, work: (win: BrowserWind
     toResult(async () => {
       const win = fromApp(event)
       if (!win) throw new AppError('forbidden', 'Not allowed from here.')
-      // The saved TONE3000 session is read from the keystore before anything asks about it.
-      await tokenStore.ready()
+      // The saved TONE3000 session and AI keys are read from the keystore before anything asks about them.
+      await Promise.all([tokenStore.ready(), aiKeyStore.ready()])
       return work(win, ...(args as A))
     }),
   )
@@ -287,7 +319,16 @@ function registerIpc(): void {
     if (!MOCK && clientId() === '') throw new AppError('no_client_id', 'No TONE3000 publishable key is set.')
     if (typeof flowId !== 'string' || flowId === '') throw new AppError('invalid', 'No flow id.')
     const prompt = request?.prompt === 'load_tone' ? 'load_tone' : 'select_tone'
-    beginAuth(win, { prompt, toneId: prompt === 'load_tone' ? id(request.toneId) : undefined }, bounds, flowId)
+    beginAuth(
+      win,
+      {
+        prompt,
+        toneId: prompt === 'load_tone' ? id(request.toneId) : undefined,
+        gears: prompt === 'select_tone' ? gears(request.gears) : undefined,
+      },
+      bounds,
+      flowId,
+    )
     return null
   })
   ipcMain.on(IPC.authBounds, (event, bounds: ViewBounds) => {
@@ -363,6 +404,23 @@ function registerIpc(): void {
     await shell.openExternal(parsed.toString())
     return null
   })
+
+  handle(IPC.aiSetKey, async (_win, provider: unknown, key: unknown) => {
+    const p = aiProvider(provider)
+    await aiKeyStore.set(p, aiKey(p, key))
+    return appState()
+  })
+  handle(IPC.aiClearKey, async (_win, provider: unknown) => {
+    await aiKeyStore.clear(aiProvider(provider))
+    return appState()
+  })
+  handle(IPC.rigSurvey, (_win, query: RigQuery) => surveyRig(query))
+  handle(IPC.rigCancel, () => {
+    cancelRig()
+    return null
+  })
+  handle(IPC.rigs, () => listRigs())
+  handle(IPC.rigRemove, (_win, rigId: unknown) => removeRig(String(rigId)))
 }
 
 // ─── Lifecycle ──────────────────────────────────────────────────────────────

@@ -75,6 +75,13 @@ const bridge: Bridge = {
   hxtraOpenUpdater: () => ipcRenderer.invoke(IPC.hxtraOpenUpdater),
   openOutputDir: () => ipcRenderer.invoke(IPC.openOutputDir),
   openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
+
+  aiSetKey: (provider, key) => ipcRenderer.invoke(IPC.aiSetKey, provider, key),
+  aiClearKey: (provider) => ipcRenderer.invoke(IPC.aiClearKey, provider),
+  rigSurvey: (query) => ipcRenderer.invoke(IPC.rigSurvey, query),
+  rigCancel: () => ipcRenderer.invoke(IPC.rigCancel),
+  rigs: () => ipcRenderer.invoke(IPC.rigs),
+  rigRemove: (id) => ipcRenderer.invoke(IPC.rigRemove, id),
 }
 
 contextBridge.exposeInMainWorld('hx', bridge)

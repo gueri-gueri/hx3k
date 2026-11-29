@@ -79,6 +79,15 @@ const PATHS = {
       <path d="M12 11v5M12 8v.010" />
     </>
   ),
+  // A stompbox: two knobs and the footswitch.
+  rig: (
+    <>
+      <rect x="5" y="2.500" width="14" height="19" rx="2.500" />
+      <circle cx="9" cy="7" r="1.500" />
+      <circle cx="15" cy="7" r="1.500" />
+      <circle cx="12" cy="15.500" r="2.500" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

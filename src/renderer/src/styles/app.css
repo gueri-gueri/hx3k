@@ -1055,6 +1055,87 @@ kbd {
   margin-top: 3px;
 }
 
+/* ─── Copying a rig ────────────────────────────────────────────────────────── */
+
+.rig-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.rig-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.rig-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rig-form-foot > p {
+  flex: 1 1 260px;
+}
+
+/* The survey's title: the artist and the song, not a section label. */
+.rig-title {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--t3k-fg);
+}
+
+.rig-title:focus {
+  outline: none;
+}
+
+.rig-chain,
+.rig-sources {
+  list-style: none;
+}
+
+.rig-chain .row {
+  align-items: flex-start;
+}
+
+.rig-chain .row-main {
+  gap: 6px;
+}
+
+.rig-chain .row-sub strong {
+  font-weight: 600;
+  color: var(--t3k-muted-2);
+}
+
+.rig-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+/* What to type in TONE3000's search, under the F6 hint while its pages are open. */
+.search-hint strong {
+  display: block;
+  color: var(--t3k-fg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* A text setting's field, beside its label and help. */
+.setting-field {
+  flex: 1 1 260px;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 /* ─── Converted captures ───────────────────────────────────────────────────── */
 
 .thumb {
