@@ -106,10 +106,8 @@ function Setup(): ReactNode {
 // ─── Before sign-in ─────────────────────────────────────────────────────────
 
 function Splash(): ReactNode {
-  const { t, go, view } = useApp()
+  const { t, go } = useApp()
   useScreenTitle(t('splash.title'))
-  // Come from a piece of a rig: the catalog still opens on that gear after sign-in.
-  const from = view.name === 'tone3000' ? { gears: view.gears, search: view.search } : {}
   return (
     <div className="center">
       <section className="splash">
@@ -126,7 +124,7 @@ function Splash(): ReactNode {
         </div>
         <p className="splash-copy">{t('splash.copy')}</p>
         <p className="muted">{t('splash.how')}</p>
-        <button type="button" className="btn btn-primary btn-lg" onClick={() => go({ name: 'tone3000', start: true, ...from })}>
+        <button type="button" className="btn btn-primary btn-lg" onClick={() => go({ name: 'tone3000', start: true })}>
           {t('splash.continue')}
         </button>
         <p className="splash-fine">

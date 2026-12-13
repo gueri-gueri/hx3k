@@ -65,13 +65,15 @@ cards) is `design-system/`, built and published separately (see its README).
 - After the sync, publish `design-system/` too (its README "Publishing"): build, compare each `dist/project` file's
   sha256 with the artifact's `_files.json`, send only those that differ plus the index (read from the artifact right
   before, only `lastChange` changed), with `root` an ABSOLUTE path to `design-system/dist` (a relative one resolves
-  against the shell's current folder). 2026-11-28: 23 files, the Copy a rig cards among them; `npm run check` against
-  `ds-bundle/.artifact/project/components` first, with `HX3K_CHROME` set, rendered all 31 cards clean in both themes.
+  against the shell's current folder). 2026-11-28: 23 files; `npm run check` against
+  `ds-bundle/.artifact/project/components` first, with `HX3K_CHROME` set, rendered every card clean in both themes.
 
 - The provider mirrors `AppContext` by hand: a component that starts reading a new context field gets `undefined`
   from it until `hx3k-provider.tsx` adds it.
-- Icon's preview, the conventions header and Icon's body in `dtsPropsFor` list the icon names by hand: update all
-  three when `PATHS` in `src/renderer/src/components/Icon.tsx` changes.
+- Icon's preview and the conventions header list the icon names by hand: update both when `PATHS` in
+  `src/renderer/src/components/Icon.tsx` changes.
 - `componentSrcMap` and `entry.ts` list the components by hand: keep them in step.
 - `dtsPropsFor` is hand-written too: a prop added to a component (Toggle's `disabled`, 2026-11-28) is missing from
   `index.d.ts` until its body there gets it.
+- The hand-authored half's `Rows` card measures 1400 against the 1420 of `design-system/cards.json` in its own check
+  (`design-system/check.mjs`); it predates this sync.
