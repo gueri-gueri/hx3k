@@ -9,6 +9,7 @@
 import { Channel, type Service } from './channel'
 import { HxError } from './errors'
 import {
+  IMPULSE_BYTES,
   IMPULSE_KEYS,
   INFO_KEYS,
   type ImpulseEntry,
@@ -17,6 +18,7 @@ import {
   infoParams,
   listParams,
   storeParams,
+  writtenAlike,
 } from './impulse'
 import { Link, TIMING, type Timing, type UsbPort, sleep } from './link'
 import { type Packable, type Value, text } from './msgpack'
@@ -148,6 +150,22 @@ export class Stomp {
   }
 
   /**
+   * A copy of the samples in a slot that `storeImpulse` could put back as they were, or
+   * null when it could not: an IR of another length or kind, or one the unit keeps to itself.
+   */
+  async impulseCopy(entry: ImpulseEntry): Promise<Uint8Array | null> {
+    try {
+      const info = await this.library(LIBRARIAN_IR_INFO, infoParams(entry.index))
+      if (!(info instanceof Map) || !writtenAlike(info)) return null
+      const data = await this.impulseData(entry.index)
+      return data.length === IMPULSE_BYTES && impulseHash(data) === entry.hash ? data : null
+    } catch (err) {
+      if (err instanceof HxError && err.code === 'refused') return null
+      throw err
+    }
+  }
+
+  /**
    * Writes a capture's samples into a slot, replacing what is there, the way
    * HX Edit imports a .wav: it locks the unit's screen, sends the IR, unlocks it.
    * Resolves once the unit lists the slot with these samples.
@@ -225,16 +243,16 @@ export class Stomp {
   /**
    * Points the NAM A2 Lite block of the preset being edited at a User IR slot (1 to
    * 128), so the capture there plays. The preset is changed as turning the block's
-   * Model knob changes it: on the unit, not in its storage. Only a preset with
-   * exactly one such block is touched.
+   * Model knob changes it: on the unit, not in its storage. `place` says which block;
+   * without it, only a preset with exactly one such block is touched.
    *
    * The unit takes the whole preset back with the knob's bytes changed (as HXtra's
    * tools/hx_ctl.py sets a preset), and answers before it is done: so this reads
    * the preset again until the knob shows the slot.
    */
-  async pointNam(slot: number): Promise<Pointed> {
+  async pointNam(slot: number, at?: number): Promise<Pointed> {
     const blob = await this.editBuffer()
-    const nam = presetBlocks(blob).filter((b) => b.modelId === NAM_MODEL_ID)
+    const nam = presetBlocks(blob).filter((b) => b.modelId === NAM_MODEL_ID && (at === undefined || b.place === at))
     if (nam.length !== 1) return nam.length ? 'several' : 'none'
     const { place } = nam[0]
     if (nam[0].values[NAM_MODEL_KNOB] === slot) return 'already'

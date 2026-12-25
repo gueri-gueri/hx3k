@@ -22,6 +22,10 @@ app, and it comes back ready for the HX Stomp.
   soon as it is converted.
   macOS and Linux (not tried on Linux, where the user needs access to the USB device); on Windows Line 6's driver
   keeps the unit to itself, and the `.wav` goes in with HX Edit.
+- **HX Stomp**: shows what is in the unit's 128 User IR slots (NAM captures, ordinary IRs, free slots), loads a
+  capture or a `.nam` file into the slot you pick, and points the NAM A2 Lite block at a slot (*Play*). It writes over
+  whatever the slot holds, an ordinary IR included, once you confirm, and keeps a copy of what was there for *Undo*
+  (the last one for each slot). An IR it could not put back as it was is asked about a second time.
 - **Credits**: writes `TONE3000 credits.txt` beside the `.wav` files, with the creator, license and link of each
   capture.
 - **Install HXtra**: builds HXtra 1.2.1-hx3k.1 (HXtra 1.2.1 with the tuner's Notes setting, which shows sharps
@@ -160,7 +164,8 @@ secrets, the app is signed ad hoc, and the Keychain asks after every update.
 | `src/main/convert.ts` | Calls HXtra's converter |
 | `src/main/library.ts` | Writes the `.wav` files, the history and the credits file |
 | `src/main/hx/` | The HX Stomp's USB protocol, as HX Edit speaks it: reads presets and User IRs, writes a User IR slot |
-| `src/main/device.ts` | Sends a converted capture to the unit: picks the slot, never one that holds something else, and points the NAM A2 Lite block at it when asked |
+| `src/main/device.ts` | Sends a converted capture to the unit: picks the slot, never one that holds something else, and points the NAM A2 Lite block at it when asked. Also the HX Stomp screen: reads every slot, tells captures from IRs, loads into the slot the user picks and undoes it |
+| `src/main/sampleUnit.ts` | The made-up HX Stomp of sample mode |
 | `src/main/hxtra/` | Installs HXtra: the release's manifest, its build tools (downloaded and checked), Line 6's firmware file (checked by MD5), the build in Pyodide, and the hand-off to Line 6 Updater |
 | `src/shared/hxtra.ts` | What a build of HXtra takes: the DSP memory its features share, as the setup page counts it |
 | `src/main/tokenStore.ts` | Tokens encrypted with `safeStorage` (Keychain, DPAPI, libsecret) |

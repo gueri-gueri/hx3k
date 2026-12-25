@@ -137,6 +137,72 @@ export interface ConversionRecord {
   missing?: boolean
 }
 
+/** A taken User IR slot of the HX Stomp. */
+export interface DeviceSlot {
+  /** 1 to 128. */
+  slot: number
+  /** The name the unit keeps. */
+  name: string
+  /** The MD5 of its samples. */
+  hash: string
+  /** A capture, an ordinary IR, or not read yet. */
+  kind: 'nam' | 'ir' | 'unread'
+  /** The conversion it came from, when it was converted on this computer. */
+  recordId?: string
+}
+
+/** A NAM A2 Lite block of the preset being edited on the unit. */
+export interface NamBlock {
+  /** Its place in the preset, which is how the app names it to the unit. */
+  place: number
+  path: 'A' | 'B'
+  /** 1 to 8, from the left. */
+  position: number
+  /** The User IR slot it plays. */
+  slot: number
+}
+
+/** The HX Stomp as it was last read. */
+export interface DeviceState {
+  /** The taken slots, in order. The others of the 128 are free. */
+  slots: DeviceSlot[]
+  /** The name of the preset on the unit; null when it could not be read. */
+  preset: string | null
+  blocks: NamBlock[]
+  /** The slots whose earlier content the app kept and can put back. */
+  undo: { slot: number; name: string }[]
+}
+
+export interface LoadRequest {
+  recordId: string
+  /** 1 to 128. */
+  slot: number
+  /** The hash of what the user saw in the slot, or null for a free one: nothing else is written over. */
+  expected: string | null
+  /** The user knows that what is there cannot be put back. */
+  withoutUndo?: boolean
+}
+
+export interface PlayRequest {
+  slot: number
+  expected: string
+  /** Which NAM A2 Lite block, when the preset has several. */
+  place?: number
+}
+
+export type BlockOutcome = 'set' | 'already' | 'none' | 'several' | 'failed'
+
+export interface LoadOutcome {
+  state: DeviceState
+  /** As in SendOutcome. */
+  block?: BlockOutcome
+}
+
+export interface PlayOutcome {
+  state: DeviceState
+  block: BlockOutcome
+}
+
 export interface SendOutcome {
   record: ConversionRecord
   slot: number
@@ -147,7 +213,7 @@ export interface SendOutcome {
    * was on that slot already, the preset on the unit has no such block or has several,
    * or the unit did not take the change. Absent when Settings does not ask.
    */
-  block?: 'set' | 'already' | 'none' | 'several' | 'failed'
+  block?: BlockOutcome
 }
 
 export interface AppState {
@@ -293,6 +359,10 @@ export type ErrorCode =
   | 'device_unsupported'
   /** Every User IR slot is taken. */
   | 'device_full'
+  /** A slot no longer holds what the user saw there. */
+  | 'device_changed'
+  /** What is in the slot could not be put back once replaced. */
+  | 'device_no_undo'
   | 'device_failed'
   /** A file that is not firmware. */
   | 'firmware_not_hxf'

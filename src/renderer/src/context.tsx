@@ -12,6 +12,7 @@ export type View =
   | { name: 'tone3000'; start?: boolean }
   | { name: 'converted' }
   | { name: 'local' }
+  | { name: 'device' }
   | { name: 'guide' }
   | { name: 'install' }
   | { name: 'settings' }
