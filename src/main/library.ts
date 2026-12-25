@@ -120,6 +120,12 @@ export function setDevicePlace(id: string, device: DevicePlace): ConversionRecor
   return { ...next, missing: !existsSync(next.filePath) }
 }
 
+/** Slot `slot` now holds the samples `hash`: a capture that was there before is no longer said to be. */
+export function slotTaken(slot: number, hash: string): void {
+  const stale = (r: ConversionRecord): boolean => r.device?.slot === slot && r.device.hash !== hash
+  if (records().some(stale)) save(records().map((r) => (stale(r) ? { ...r, device: undefined } : r)))
+}
+
 /** The text of the credits file for the TONE3000 captures among `list`. */
 export function creditsText(list: ConversionRecord[]): string {
   const lines = [

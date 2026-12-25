@@ -32,6 +32,14 @@ const PATHS = {
       <circle cx="8" cy="17" r="2" />
     </>
   ),
+  device: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M8 7h8v4H8z" />
+      <circle cx="8.500" cy="16" r="1.300" />
+      <circle cx="15.500" cy="16" r="1.300" />
+    </>
+  ),
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   external: (
     <>

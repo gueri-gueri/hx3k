@@ -8,7 +8,7 @@ import { type ImpulseEntry, impulseHash, wavSamples } from '../src/main/hx/impul
 import { NAM_MODEL_KNOB, presetBlocks } from '../src/main/hx/preset'
 import { sampleNam } from '../src/main/sampleNam'
 import type { ConversionInfo } from '../src/shared/types'
-import { EDITOR, FAST, type FakeStomp, capture, presetBlob, unit } from './fakeStomp'
+import { EDITOR, FAST, type FakeStomp, LIBRARIAN, capture, presetBlob, unit } from './fakeStomp'
 
 // Sending a converted capture to the unit: which slot it goes to, what is
 // remembered about it, and what the user is told when it cannot go.
@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
 const settings = vi.hoisted(() => ({ pointBlock: false }))
 vi.mock('../src/main/settings', () => ({ getSettings: () => ({ outputDir, ...settings }) }))
 
-const { chooseSlot, sendToDevice, useDevicePort } = await import('../src/main/device')
+const { chooseSlot, inspectDevice, loadSlot, playSlot, readDevice, sendToDevice, undoLoad, useDevicePort } = await import('../src/main/device')
 const { listConversions, saveConversion } = await import('../src/main/library')
 
 afterAll(() => rmSync(work, { recursive: true, force: true }))
@@ -184,9 +184,170 @@ describe('Sending a capture to the unit', () => {
   })
 })
 
+describe('The HX Stomp screen', () => {
+  let fake: FakeStomp
+  /** An ordinary IR: 2,048 samples that are not a capture's. */
+  const cab = (seed: number): Uint8Array => new Uint8Array(new Float32Array(2048).map((_, i) => Math.sin(seed + i) / (1 + i)).buffer)
+  beforeEach(() => {
+    fake = unit()
+    useDevicePort(() => fake, FAST)
+    settings.pointBlock = false
+  })
+  const model = (): unknown => presetBlocks(fake.preset).find((b) => b.modelId === 555)?.values[NAM_MODEL_KNOB]
+
+  it('lists the slots, knows its own captures at once, and reads the others to tell NAM from IR', async () => {
+    const record = await converted('Mine', 50)
+    fake.slots.set(0, { name: 'Mine NAM', data: wavSamples(wav(50)) })
+    fake.slots.set(4, { name: 'Not named so', data: capture(51) })
+    fake.slots.set(9, { name: 'Cab NAM', data: cab(1) })
+    const first = await readDevice()
+    expect(first.slots.map((s) => [s.slot, s.kind])).toEqual([[1, 'nam'], [5, 'unread'], [10, 'unread']])
+    expect(first.slots[0].recordId).toBe(record.id)
+    expect(first).toMatchObject({ preset: 'Clean NAM', blocks: [{ path: 'A', position: 2, slot: 5 }], undo: [] })
+    expect((await inspectDevice()).slots.map((s) => s.kind)).toEqual(['nam', 'nam', 'ir'])
+    // Known from now on.
+    expect((await readDevice()).slots.map((s) => s.kind)).toEqual(['nam', 'nam', 'ir'])
+    expect(fake.did).toEqual([])
+    expect(fake.problems).toEqual([])
+  })
+
+  it('reads many unknown slots a few at a time, until none is left', async () => {
+    for (let i = 0; i < 20; i++) fake.slots.set(i, { name: `IR ${i}`, data: cab(100 + i) })
+    const left: number[] = []
+    for (let i = 0; i < 3; i++) left.push((await inspectDevice()).slots.filter((s) => s.kind === 'unread').length)
+    expect(left).toEqual([12, 4, 0])
+  })
+
+  it('still lists the slots when the preset cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    fake.slots.set(0, { name: 'IR', data: cab(2) })
+    fake.handlers.set(EDITOR, () => ({ status: 255 }) as never)
+    expect(await readDevice()).toMatchObject({ preset: null, blocks: [], slots: [{ slot: 1 }] })
+    warn.mockRestore()
+  })
+
+  it('loads into the slot picked, also over an ordinary IR, and puts that IR back', async () => {
+    const ir = cab(3)
+    fake.slots.set(6, { name: 'My cab', data: ir })
+    const record = await converted('Over an IR', 52)
+    const done = await loadSlot({ recordId: record.id, slot: 7, expected: impulseHash(ir) })
+    expect(fake.slots.get(6)).toEqual({ name: 'Over an IR NAM', data: wavSamples(wav(52)) })
+    expect(done.block).toBeUndefined()
+    expect(done.state.undo).toEqual([{ slot: 7, name: 'My cab' }])
+    expect(listConversions().find((r) => r.id === record.id)?.device?.slot).toBe(7)
+
+    const back = await undoLoad(7)
+    expect(fake.slots.get(6)).toEqual({ name: 'My cab', data: ir })
+    expect(back.undo).toEqual([])
+    expect(listConversions().find((r) => r.id === record.id)?.device).toBeUndefined()
+    await expect(undoLoad(7)).rejects.toMatchObject({ code: 'device_changed' })
+  })
+
+  it('loads into a free slot, and points the block there when Settings asks', async () => {
+    settings.pointBlock = true
+    const record = await converted('Into a free one', 53)
+    const done = await loadSlot({ recordId: record.id, slot: 100, expected: null })
+    expect(done).toMatchObject({ block: 'set', state: { undo: [], blocks: [{ slot: 100 }] } })
+    expect(model()).toBe(100)
+  })
+
+  it('writes nothing when the slot is not what the user saw', async () => {
+    fake.slots.set(2, { name: 'Changed since', data: cab(4) })
+    const record = await converted('Too late', 54)
+    await expect(loadSlot({ recordId: record.id, slot: 3, expected: null })).rejects.toMatchObject({ code: 'device_changed' })
+    await expect(loadSlot({ recordId: record.id, slot: 3, expected: 'other' })).rejects.toMatchObject({ code: 'device_changed' })
+    await expect(loadSlot({ recordId: record.id, slot: 129, expected: null })).rejects.toMatchObject({ code: 'invalid' })
+    expect(fake.did).toEqual([])
+  })
+
+  it('asks before writing over an IR it could not put back as it was', async () => {
+    const short = cab(5).slice(0, 4096)
+    fake.slots.set(1, { name: 'Short IR', data: short })
+    const record = await converted('Over a short one', 55)
+    const request = { recordId: record.id, slot: 2, expected: impulseHash(short) }
+    await expect(loadSlot(request)).rejects.toMatchObject({ code: 'device_no_undo' })
+    expect(fake.did).toEqual([])
+    expect((await loadSlot({ ...request, withoutUndo: true })).state.undo).toEqual([])
+    expect(fake.slots.get(1)?.name).toBe('Over a short one NAM')
+  })
+
+  it('keeps the copy of what was there when a write is cut short, also through a second try', async () => {
+    const ir = cab(6)
+    fake.slots.set(3, { name: 'Precious', data: ir })
+    const record = await converted('Cut short', 56)
+    const librarian = fake.handlers.get(LIBRARIAN)
+    fake.handlers.set(LIBRARIAN, (command, params) => {
+      if (command !== 0x09) return librarian?.(command, params) as never
+      fake.slots.set(3, { name: 'Half written', data: cab(7) })
+      return { status: 255 } as never
+    })
+    await expect(loadSlot({ recordId: record.id, slot: 4, expected: impulseHash(ir) })).rejects.toMatchObject({ code: 'device_failed' })
+    fake.handlers.set(LIBRARIAN, librarian as never)
+    expect((await readDevice()).undo).toEqual([{ slot: 4, name: 'Precious' }])
+    await loadSlot({ recordId: record.id, slot: 4, expected: impulseHash(cab(7)) })
+    await undoLoad(4)
+    expect(fake.slots.get(3)).toEqual({ name: 'Precious', data: ir })
+  })
+
+  it('forgets the copy of a write that never touched the slot', async () => {
+    const ir = cab(10)
+    fake.slots.set(7, { name: 'Untouched', data: ir })
+    const record = await converted('Refused', 59)
+    const librarian = fake.handlers.get(LIBRARIAN)
+    fake.handlers.set(LIBRARIAN, (command, params) => (command === 0x09 ? { status: 255 } : librarian?.(command, params)) as never)
+    await expect(loadSlot({ recordId: record.id, slot: 8, expected: impulseHash(ir) })).rejects.toMatchObject({ code: 'device_failed' })
+    fake.handlers.set(LIBRARIAN, librarian as never)
+    // What HX Edit puts there next is the user's own, and is what a later load keeps.
+    const later = cab(11)
+    fake.slots.set(7, { name: 'From HX Edit', data: later })
+    expect((await readDevice()).undo).toEqual([])
+    await loadSlot({ recordId: record.id, slot: 8, expected: impulseHash(later) })
+    await undoLoad(8)
+    expect(fake.slots.get(7)).toEqual({ name: 'From HX Edit', data: later })
+  })
+
+  it('does not offer to undo once something else was put in the slot', async () => {
+    const ir = cab(8)
+    fake.slots.set(5, { name: 'Old', data: ir })
+    const record = await converted('Then replaced', 57)
+    await loadSlot({ recordId: record.id, slot: 6, expected: impulseHash(ir) })
+    fake.slots.set(5, { name: 'From HX Edit', data: cab(9) })
+    expect((await readDevice()).undo).toEqual([])
+    await expect(undoLoad(6)).rejects.toMatchObject({ code: 'device_changed' })
+  })
+
+  it('plays a slot on the block the user picks when the preset has several', async () => {
+    fake.slots.set(0, { name: 'A', data: capture(58) })
+    fake.preset = presetBlob([9, 9])
+    const request = { slot: 1, expected: impulseHash(capture(58)) }
+    const asked = await playSlot(request)
+    expect(asked.block).toBe('several')
+    const done = await playSlot({ ...request, place: asked.state.blocks[1].place })
+    expect(done.block).toBe('set')
+    expect(done.state.blocks.map((b) => b.slot)).toEqual([9, 1])
+    await expect(playSlot({ ...request, place: 8 })).rejects.toMatchObject({ code: 'device_changed' })
+  })
+})
+
 // Against a real HX Stomp, with the real USB port (npm run hx:probe). It writes
 // nothing: the capture it sends is one the unit already holds, read back from it.
 describe.skipIf(!process.env.HX3K_STOMP)('A real HX Stomp, through the app', () => {
+  it('lists the slots and tells captures from IRs, and writes nothing', { timeout: 300_000 }, async () => {
+    useDevicePort(async () => (await import('../src/main/hx/usb')).openStomp())
+    const started = Date.now()
+    let state = await readDevice()
+    console.log(`${state.slots.length} slots listed in ${Date.now() - started} ms`)
+    for (let left = Infinity; ; ) {
+      const now = state.slots.filter((s) => s.kind === 'unread').length
+      if (now === 0 || now >= left) break
+      left = now
+      state = await inspectDevice()
+    }
+    console.log(`all read after ${Date.now() - started} ms; preset "${state.preset}", NAM blocks:`, state.blocks)
+    console.table(state.slots.map(({ slot, name, kind }) => ({ slot, name, kind })))
+    expect(state.slots.every((s) => s.kind !== 'unread')).toBe(true)
+  })
+
   it('finds a capture the unit already has, and writes nothing', { timeout: 60_000 }, async () => {
     const { Stomp } = await import('../src/main/hx/stomp')
     const { openStomp } = await import('../src/main/hx/usb')

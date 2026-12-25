@@ -286,6 +286,39 @@ try {
   await page.getByText('The HX Stomp already has this capture in slot 1. The NAM A2 Lite block is on it already.').waitFor()
   await shot('converted-sent')
 
+  // The HX Stomp's own screen: what is in each slot, the captures and IRs from elsewhere told apart.
+  await menu('HX Stomp').click()
+  await page.getByText('2 NAM · 1 IR · 125 free').waitFor()
+  const slot = (n) => page.locator('.rows > .row', { has: page.getByRole('img', { name: `Slot ${n}`, exact: true }) })
+  assert.equal(await page.locator('.rows > .row').count(), 128)
+  await slot(1).getByText('In the open preset').waitFor()
+  await shot('device')
+  // A capture over an ordinary IR: it asks, writes, and can put the IR back.
+  await page.getByRole('button', { name: 'Replace: Slot 3', exact: true }).click()
+  await page.getByText('This writes over “V30 4x12 SM57”, an ordinary IR.').waitFor()
+  assert.equal(await focused(), 'select.select')
+  await page.getByLabel('Capture for slot 3').selectOption({ label: 'Plexi Lead 100 - Gain 4 - SM57 NAM' })
+  await shot('device-replace')
+  await slot(3).getByRole('button', { name: 'Replace', exact: true }).click()
+  await page.getByText('Loaded into slot 3. The NAM A2 Lite block now plays it.').waitFor()
+  await slot(3).getByText('Plexi Lead 100', { exact: true }).waitFor()
+  await shot('device-replaced')
+  await page.getByRole('button', { name: 'Undo: Slot 3' }).click()
+  await slot(3).getByText('V30 4x12 SM57').waitFor()
+  // Playing another slot moves the block there.
+  await page.getByRole('button', { name: 'Play: Slot 5' }).click()
+  await slot(5).getByText('In the open preset').waitFor()
+  // The user's own .nam goes straight into a free slot.
+  await page.getByRole('button', { name: 'Load NAM: Slot 2', exact: true }).click()
+  await slot(2).locator('input[type=file]').setInputFiles(good)
+  await page.getByText('Loaded into slot 2.').waitFor()
+  await page.getByRole('button', { name: 'IR', exact: true }).click()
+  assert.equal(await page.locator('.rows > .row').count(), 1)
+  await page.getByRole('button', { name: 'All', exact: true }).click()
+  await page.getByRole('searchbox', { name: 'Search by name' }).fill('deluxe')
+  assert.equal(await page.locator('.rows > .row').count(), 1)
+  await menu('Converted').click()
+
   // Removing asks first, with the keyboard on "Cancel"; saying no returns it to "Remove".
   const remove = page.getByRole('button', { name: 'Remove: Plexi Lead 100 - All sizes NAM.wav' })
   await remove.click()
@@ -360,7 +393,7 @@ try {
     [480, 320],
   ]) {
     await page.setViewportSize({ width, height })
-    for (const name of ['Tones', 'Convertidos', 'Configurações']) {
+    for (const name of ['Tones', 'Convertidos', 'HX Stomp', 'Configurações']) {
       await page.getByRole('button', { name, exact: true }).click()
       await page.waitForTimeout(150)
       const fit = await page.evaluate(() => {

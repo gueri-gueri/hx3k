@@ -337,7 +337,7 @@ export function librarian(fake: FakeStomp, command: number, params: Value): Answ
       }
     case 0x0c:
       if (keysOf(params) !== '70' || !slot) return REFUSED
-      return { result: new Map<Packable, Packable>([[0x70, index], [0x71, impulseChecksum(slot.data)], [0x6d, cstring(slot.name)], [0x72, 1], [0x73, 3], ...marketplace]) }
+      return { result: new Map<Packable, Packable>([[0x70, index], [0x71, impulseChecksum(slot.data)], [0x6d, cstring(slot.name)], [0x72, 1], [0x73, slot.data.length === IMPULSE_BYTES ? 3 : 2], ...marketplace]) }
     case 0x0b:
       if (keysOf(params) !== '70,65' || !slot) return REFUSED
       return { result: slot.data }

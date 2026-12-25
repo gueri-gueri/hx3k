@@ -104,6 +104,22 @@ export function wavSamples(wav: Uint8Array): Uint8Array {
   throw no('it has no samples')
 }
 
+/** What a slot's samples hold: a capture for the NAM A2 Lite block, or an ordinary IR. */
+export type ImpulseKind = 'nam' | 'ir'
+
+/**
+ * Tells a capture from an IR by the header HXtra's converter starts every capture
+ * with (vendor/hxtra/nam2ir-core.js): 0.5, -0.5, 3 channels, a scale that is a power
+ * of two, and the number of weights over 1,024. The unit itself does not say.
+ */
+export function impulseKind(data: Uint8Array): ImpulseKind {
+  if (data.length !== IMPULSE_BYTES) return 'ir'
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  const word = (i: number): number => view.getFloat32(i * 4, true)
+  const nam = word(0) === 0.5 && word(1) === -0.5 && word(2) === 3 && word(3) >= 1 && Number.isInteger(Math.log2(word(3))) && word(4) === 1871 / 1024
+  return nam ? 'nam' : 'ir'
+}
+
 /** What asks the unit for its IRs, for one IR's details, and for one IR's samples. */
 export const listParams = (): Packable => new Map([[K_FORMAT, 2]])
 export const infoParams = (index: number): Packable => new Map([[K_INDEX, index]])
@@ -132,6 +148,11 @@ export function storeParams(index: number, name: string, data: Uint8Array): Pack
     [K_PBN, 0],
     [K_DATA, data],
   ])
+}
+
+/** Whether `storeParams` would describe an IR just as the unit does: only then can it be put back as it was. */
+export function writtenAlike(info: ReadonlyMap<unknown, unknown>): boolean {
+  return info.get(K_KIND) === KIND_MONO && info.get(K_LENGTH) === LENGTH_2048 && info.get(K_PREMIUM) === false && info.get(K_ORIGINAL) === false && info.get(K_PBN) === 0
 }
 
 /** The keys of an IR's details, in the unit's order: what a unit this code can write to answers. */

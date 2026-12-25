@@ -3,12 +3,17 @@ import type {
   AuthRequest,
   AuthResult,
   ConversionRecord,
+  DeviceState,
+  LoadOutcome,
+  LoadRequest,
   LocalNam,
   LocalOutcome,
   HxtraChoice,
   HxtraProgress,
   HxtraState,
   Model,
+  PlayOutcome,
+  PlayRequest,
   Result,
   SendOutcome,
   Settings,
@@ -37,6 +42,11 @@ export const IPC = {
   library: 'library:list',
   libraryRemove: 'library:remove',
   deviceSend: 'device:send',
+  deviceRead: 'device:read',
+  deviceInspect: 'device:inspect',
+  deviceLoad: 'device:load',
+  deviceUndo: 'device:undo',
+  devicePlay: 'device:play',
   hxtraState: 'hxtra:state',
   hxtraChoose: 'hxtra:choose',
   hxtraSetStock: 'hxtra:set-stock',
@@ -88,6 +98,16 @@ export interface Bridge {
   removeConversion(id: string): Promise<Result<ConversionRecord[]>>
   /** Puts a converted capture in a User IR slot of the HX Stomp connected by USB. */
   sendToDevice(id: string): Promise<Result<SendOutcome>>
+  /** Reads the HX Stomp's User IR slots; a slot the app has not met before comes as 'unread'. */
+  readDevice(): Promise<Result<DeviceState>>
+  /** Reads a few of the 'unread' slots to tell what they hold. Asked again until none is left. */
+  inspectDevice(): Promise<Result<DeviceState>>
+  /** Writes a converted capture into the slot the user picked, keeping what was there for undoLoad. */
+  loadSlot(request: LoadRequest): Promise<Result<LoadOutcome>>
+  /** Puts back what a load replaced. */
+  undoLoad(slot: number): Promise<Result<DeviceState>>
+  /** Points a NAM A2 Lite block of the preset on the unit at a slot. */
+  playSlot(request: PlayRequest): Promise<Result<PlayOutcome>>
   reveal(id: string): Promise<Result<null>>
 
   /** Installing HXtra: the releases offered, the stock file, the last build. */

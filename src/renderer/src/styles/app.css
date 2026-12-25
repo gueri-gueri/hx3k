@@ -1092,6 +1092,47 @@ kbd {
   height: 9px;
 }
 
+/* ─── The HX Stomp's slots ─────────────────────────────────────────────────── */
+
+.slot-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.slot-tools .input {
+  flex: 1 1 200px;
+}
+
+.slot-number {
+  flex: none;
+  width: 34px;
+  color: var(--t3k-muted);
+  text-align: right;
+}
+
+.row[data-over='true'] {
+  background: var(--t3k-surface-2);
+}
+
+/* What a slot's button asks for, under its row. */
+.slot-panel {
+  flex: 1 0 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0 4px 48px;
+}
+
+.slot-panel .select-wrap {
+  flex: 1 1 240px;
+}
+
+.slot-panel .select {
+  width: 100%;
+}
+
 /* ─── Local files ──────────────────────────────────────────────────────────── */
 
 .dropzone {
@@ -1742,6 +1783,10 @@ kbd {
 
   .banner {
     padding: 6px 16px;
+  }
+
+  .slot-panel {
+    padding-left: 0;
   }
 }
 

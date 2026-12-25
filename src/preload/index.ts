@@ -55,6 +55,11 @@ const bridge: Bridge = {
   library: () => ipcRenderer.invoke(IPC.library),
   removeConversion: (id) => ipcRenderer.invoke(IPC.libraryRemove, id),
   sendToDevice: (id) => ipcRenderer.invoke(IPC.deviceSend, id),
+  readDevice: () => ipcRenderer.invoke(IPC.deviceRead),
+  inspectDevice: () => ipcRenderer.invoke(IPC.deviceInspect),
+  loadSlot: (request) => ipcRenderer.invoke(IPC.deviceLoad, request),
+  undoLoad: (slot) => ipcRenderer.invoke(IPC.deviceUndo, slot),
+  playSlot: (request) => ipcRenderer.invoke(IPC.devicePlay, request),
   reveal: (id) => ipcRenderer.invoke(IPC.reveal, id),
 
   hxtraState: () => ipcRenderer.invoke(IPC.hxtraState),

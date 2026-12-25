@@ -9,9 +9,11 @@ import type {
   AppState,
   AuthRequest,
   ConversionRecord,
+  LoadRequest,
   LocalNam,
   LocalOutcome,
   Model,
+  PlayRequest,
   Settings,
   Tone,
   ToneListKind,
@@ -20,7 +22,7 @@ import type {
 } from '@shared/types'
 import { APP_NAME, BUILD_CLIENT_ID, MOCK } from './config'
 import { convertNam } from './convert'
-import { sendToDevice } from './device'
+import { inspectDevice, loadSlot, playSlot, readDevice, sendToDevice, undoLoad } from './device'
 import { AppError, toResult } from './errors'
 import { buildHxtra, cancelBuild, hxtraState, openUpdater, rememberChoice, revealBuilt, saveBuilt, setStock } from './hxtra/install'
 import { findConversion, listConversions, removeConversion, saveConversion } from './library'
@@ -326,6 +328,11 @@ function registerIpc(): void {
   handle(IPC.library, () => listConversions())
   handle(IPC.libraryRemove, (_win, recordId: string) => removeConversion(String(recordId)))
   handle(IPC.deviceSend, (_win, recordId: string) => sendToDevice(String(recordId)))
+  handle(IPC.deviceRead, () => readDevice())
+  handle(IPC.deviceInspect, () => inspectDevice())
+  handle(IPC.deviceLoad, (_win, request: LoadRequest) => loadSlot(request))
+  handle(IPC.deviceUndo, (_win, slot: number) => undoLoad(slot))
+  handle(IPC.devicePlay, (_win, request: PlayRequest) => playSlot(request))
 
   handle(IPC.hxtraState, () => hxtraState())
   handle(IPC.hxtraChoose, (_win, version: string, choice: unknown) => rememberChoice(String(version), choice))
